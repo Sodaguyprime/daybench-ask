@@ -8,8 +8,8 @@ Two people are building this in parallel, each with their own AI agent. These ru
 2. Read that section in `docs/plan/sections.md` and any spec files it links to.
 3. Read the latest entries in `docs/tracking/log/`, at least the ones for sections yours depends on.
 4. Doing UI work? Read `docs/spec/BRAND.md` first. Use only its tokens.
-4. Claim the section: assign yourself to its GitHub issue. The issue is the lock, so nobody else starts it.
-5. Branch from up-to-date `main`: `git switch main && git pull && git switch -c s<N>-<short-name>` (for example `s3-money`).
+5. Claim the section: assign yourself to its GitHub issue. The issue is the lock, so nobody else starts it.
+6. Branch from up-to-date `main`: `git switch main && git pull && git switch -c s<N>-<short-name>` (for example `s3-money`).
 
 ## While you work
 
