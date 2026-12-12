@@ -1,0 +1,8 @@
+]]>openui:content?thesys=true
+```openui-lang
+root = Stack([title, avail, questions])
+title = Heading("Staff Availability: Thursday Afternoon (AC Servicing)")
+avail = StaffAvailability("2026-12-17", 12, 17, "v3")
+questions = FollowUpChips(["Who is available on Friday instead?", "Show unpaid jobs", "What are our total expenses this month?"])
+```
+]]>openui:end
