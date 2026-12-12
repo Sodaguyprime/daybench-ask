@@ -23,3 +23,6 @@ Append-only. When something changes, add a new line that replaces the old one; d
 | D17 | 2026-12-12 | Hosting: **Vercel** | Easiest for Next.js; a non-commercial hackathon demo is fine on Hobby |
 | D18 | 2026-12-12 | WhatsApp: **after** the web app is done | Meta setup is risky; it must not block the main entry |
 | D19 | 2026-12-12 | Two people work in parallel using sections, issues as locks, branch-per-section, PRs into `main`, and one log file per session | Nobody blocks or overwrites the other |
+| D20 | 2026-12-12 | Sample business: **Brightside Home Services** (USD, Mon–Fri, 5 staff, 40 customers, $15k monthly target, payroll on the 28th) | Answers Q6; payroll at month end so "how's this month going?" doesn't show a fake loss early in the month |
+| D21 | 2026-12-12 | English uses **`en-US` when the currency is USD**, and `en-GB` for the Gulf currencies | "$4,833.00" and US dates for a dollar business; Daybench's Gulf behaviour is unchanged |
+| D22 | 2026-12-12 | The lapsed customers (Marcus Johnson, Elena Rossi) are also the top customers by job count | "Your best customer hasn't booked in 70 days" is a stronger demo moment |

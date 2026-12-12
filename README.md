@@ -8,6 +8,20 @@ Built with [OpenUI](https://www.openui.com) for the **Burn The Chat** buildathon
 
 **Status:** planning. See [docs/tracking/STATUS.md](docs/tracking/STATUS.md).
 
+## Run it
+
+Needs Node 22+.
+
+```
+npm install
+npm run dev        # http://localhost:3000
+npm test           # vitest
+npm run lint
+npm run typecheck  # run `npx next typegen` once first, if it complains about LayoutProps
+```
+
+The app runs entirely in the browser on a sample business (Brightside Home Services). Changes are saved in your browser, and **Reset demo** in the sidebar brings the sample back.
+
 ## For contributors (humans and AI agents)
 
 1. Read [AGENTS.md](AGENTS.md). It holds the working rules.
