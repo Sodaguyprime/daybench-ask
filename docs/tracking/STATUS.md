@@ -6,8 +6,8 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 
 | Section | Issue | Title | Needs | Status | Who | Branch | PR |
 |---|---|---|---|---|---|---|---|
-| S0.1 | [#1](https://github.com/Sodaguyprime/daybench-ask/issues/1) | Scaffold from Daybench demo code | none | In review | Ammar | s0-scaffold | (this PR) |
-| S0.2 | [#2](https://github.com/Sodaguyprime/daybench-ask/issues/2) | Gateway spike | none | Ready | | | |
+| S0.1 | [#1](https://github.com/Sodaguyprime/daybench-ask/issues/1) | Scaffold from Daybench demo code | none | Done | Ammar | s0-scaffold | [#20](https://github.com/Sodaguyprime/daybench-ask/pull/20) |
+| S0.2 | [#2](https://github.com/Sodaguyprime/daybench-ask/issues/2) | Gateway spike | none | In review | Ammar | s0.2-gateway-spike | (this PR) |
 | S0.3+0.4 | [#3](https://github.com/Sodaguyprime/daybench-ask/issues/3) | Pipeline and conventions | S0.1, S0.2 | Blocked | | | |
 | S1.1 | [#4](https://github.com/Sodaguyprime/daybench-ask/issues/4) | Ask home, answer view, history | S0 | Blocked | | | |
 | S1.2 | [#5](https://github.com/Sodaguyprime/daybench-ask/issues/5) | Voice input | S1.1 | Blocked | | | |
