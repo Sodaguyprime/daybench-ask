@@ -1,6 +1,6 @@
 # Gateway findings (S0.2 spike)
 
-Status: **draft**. The docs and offline checks are done. The live runs (§5) are waiting on `THESYS_API_KEY`.
+Status: **done** (2026-12-12). Docs, offline checks and live runs. The raw outputs are in `.scratch/spike/out/` (not committed).
 
 Sources: openui.com/docs (getting-started, defining-components, actions, reactive-state, system-prompts, gateway, gateway/models, gateway/pricing-credits, api-reference/cli), the package type definitions in `@openuidev/lang-core@1.3.0`, and the spike in `.scratch/spike/`.
 
@@ -69,17 +69,39 @@ The fallback is local mode: we build the full prompt ourselves with tools enable
 | Repair | Server-side, during the stream, **only in cloud mode**. Autofix is a separate paid API ($0.02 per run). |
 | Hackathon credits | $100 of OpenUI Cloud credits **after** the build is accepted, so they can't fund development |
 
-**Unknown until the live run:** whether token costs on the Free plan need a card on file, whether the stream reports `usage`, real time to first token, and which model writes the best screens.
+### What the live run showed (important)
 
-### Live run results
-_TBD: fill in from `.scratch/spike/out/results.json`._
+- **Our key on the Free plan can't call any paid model.** Claude Haiku 5.5, Claude Sonnet 5.5, GPT-6.1 Terra, Gemini 3.8 Flash and Meta's `:free` model all return *"needs credits or your own provider key (BYOK). Add credits at console.thesys.dev/credits or BYOK at console.thesys.dev/byok."* The 3,000 free API calls cover the gateway's own fee, **not tokens**.
+- **`google/gemini-3.6-flash-free` works with no credits.** It's limited to about 100 calls a day, and the provider may use request data for training. That's fine for sample data and development.
+- `GET /v1/models` lists only the older **C1** catalogue (34 `c1/...` IDs). Those **can't be used in cloud mode** ("Model with version cannot be used with managed-openui config. Use a bare model name").
+- **The stream reports `usage`** with `stream_options: { include_usage: true }`.
+- **Cloud mode wraps the answer** in `]]>openui:content?thesys=true` … a fenced `openui-lang` block … `]]>openui:end`. Strip it with `parseMessage` from lang-core before rendering (or check whether `Renderer` handles it). Local mode returns bare OpenUI Lang.
 
-| Model | Mode | Question | First token | Total | Valid? | Notes |
-|---|---|---|---|---|---|---|
+### Live run results (gemini-3.6-flash-free; 2 questions × 2 modes)
 
-## 6. Recommendation (provisional)
+| Mode | Question | First token | Total | Prompt / output tokens | Valid? |
+|---|---|---|---|---|---|
+| cloud | "Who's free Thursday afternoon for an AC job?" | 1.65 s | 2.06 s | 2046 / 91 | yes, 0 errors |
+| cloud | "How did November go, and who still owes me money?" | 1.07 s | 1.71 s | 2047 / 190 | yes, 0 errors |
+| local | Thursday | 0.96 s | 1.36 s | 1040 / 85 | yes, 0 errors |
+| local | November | 1.02 s | 1.62 s | 1041 / 165 | yes, 0 errors |
 
-- **Mode:** cloud (gateway repair) with **query components and custom actions**. Don't use OpenUI's Query/Mutation.
-- **Model:** provisionally `anthropic/claude-haiku-5.5`, the cheapest Claude at $0.10/$0.50 per 1M tokens. Confirm its screen quality against one stronger model in §5.
-- **Budget sketch:** a screen is roughly 2–3k prompt tokens plus about 300 output tokens, so well under $0.01 per question on Haiku. The real limit is **3,000 API calls a month** on Free, which is why cached chips and the daily cap matter (S6).
+What it wrote for Thursday, in cloud mode:
+```
+root = Stack([title, avail, questions])
+title = Heading("Staff Availability: Thursday Afternoon (AC Servicing)")
+avail = StaffAvailability("2026-12-17", 12, 17, "v3")
+questions = FollowUpChips(["Who is available on Friday instead?", "Show unpaid jobs", "What are our total expenses this month?"])
+```
+**The query-component design works**: it resolved "Thursday" to the right date, "afternoon" to 12–17 and "AC job" to service `v3`, and it wrote no numbers itself. November used `Stat("income", "2026-11-01", "2026-11-30")` and similar, plus `UnpaidList()`.
+
+## 6. Recommendation
+
+- **Mode:** cloud (gateway repair) with **query components and custom actions**. Don't use OpenUI's Query/Mutation. *(Answers Q2; S0.3 confirms it in the real app.)*
+- **Model for development:** `google/gemini-3.6-flash-free`. It's free, fast (about 2 s per screen) and correct on our first two questions. Set `OPENUI_MODEL` from the environment so switching is one line.
+- **Model for launch: Ammar decides** (Q8):
+  - (a) Stay on the free model. That's about 100 calls a day, so a public link depends on cached chips plus a low daily cap.
+  - (b) Add a small amount of gateway credit and switch to `anthropic/claude-haiku-5.5`. At about 2k in / 200 out per screen that's roughly $0.0003 per question, so $5 covers more than 10,000 questions.
+  - (c) BYOK with our own Anthropic key.
+- **Budget:** about 2k prompt tokens in cloud mode and about 1k in local mode, plus 100–200 output tokens per screen. Calls per day, not tokens, are the limit on Free.
 - Skip `@openuidev/react-ui` unless S1.1 finds a component worth taking.
