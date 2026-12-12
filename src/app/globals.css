@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Three colours only: white, black, navy.
+  Greys are tints of black; light navies are tints of navy.
+  "Navy" is the brand colour: the store overrides --navy from Settings,
+  and every shade below is mixed from it.
+*/
+:root {
+  --white: #ffffff;
+  --black: #0a0a0a;
+  --navy: #13285c;
+  --navy-hover: color-mix(in srgb, var(--navy) 72%, black);
+  --navy-50: color-mix(in srgb, var(--navy) 7%, white);
+  --navy-100: color-mix(in srgb, var(--navy) 14%, white);
+  --navy-300: color-mix(in srgb, var(--navy) 43%, white);
+}
+
+@theme inline {
+  --color-white: var(--white);
+  --color-ink: var(--black);
+  --color-navy: var(--navy);
+  --color-navy-hover: var(--navy-hover);
+  --color-navy-50: var(--navy-50);
+  --color-navy-100: var(--navy-100);
+  --color-navy-300: var(--navy-300);
+  --color-muted: #5c5f66;
+  --color-line: #e4e6eb;
+  --color-surface: #f7f8fa;
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-jakarta);
+}
+
+body {
+  background: var(--white);
+  color: var(--black);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Arabic: one font for body and headings (unlayered, so it beats utilities). */
+[lang="ar"],
+[lang="ar"] body,
+[lang="ar"] .font-display {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Money and times line up in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible keyboard focus everywhere, never removed. */
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
