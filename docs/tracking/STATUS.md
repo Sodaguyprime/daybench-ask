@@ -4,24 +4,24 @@
 
 Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In review` · `Done`
 
-| Section | Title | Needs | Status | Who | Branch | PR |
-|---|---|---|---|---|---|---|
-| S0.1 | Scaffold from Daybench demo code | none | Ready | | | |
-| S0.2 | Gateway spike | none | Ready | | | |
-| S0.3+0.4 | Pipeline and conventions | S0.1, S0.2 | Blocked | | | |
-| S1.1 | Ask home, answer view, history | S0 | Blocked | | | |
-| S1.2 | Voice input | S1.1 | Blocked | | | |
-| S1.3 | Edge states | S1.1 | Blocked | | | |
-| S2 | Schedule & availability | S0 | Blocked | | | |
-| S3 | Money | S0 | Blocked | | | |
-| S4 | Customers | S0 | Blocked | | | |
-| S5 | Staff documents | S0 | Blocked | | | |
-| S6.1 | Rate limit, cap, kill switch | S0.3 | Blocked | | | |
-| S6.2 | Cached chip answers | S1.1, S2–S5 | Blocked | | | |
-| S7.1 | References and BRAND.md | none | Ready | | | |
-| S7.2+7.3 | Tokens and shell rearrange | S7.1, S0.1, S1.1 | Blocked | | | |
-| S7.4 | Motion | S7.3 | Blocked | | | |
-| S7.5 | Design review | S7.4, S2–S5 | Blocked | | | |
-| S8.1 | Deploy | S6.1 | Blocked | | | |
-| S8.2 | QA and evals | everything else | Blocked | | | |
-| S8.3 | README, video, post, submit | S8.2 | Blocked | | | |
+| Section | Issue | Title | Needs | Status | Who | Branch | PR |
+|---|---|---|---|---|---|---|---|
+| S0.1 | [#1](https://github.com/Sodaguyprime/daybench-ask/issues/1) | Scaffold from Daybench demo code | none | Ready | | | |
+| S0.2 | [#2](https://github.com/Sodaguyprime/daybench-ask/issues/2) | Gateway spike | none | Ready | | | |
+| S0.3+0.4 | [#3](https://github.com/Sodaguyprime/daybench-ask/issues/3) | Pipeline and conventions | S0.1, S0.2 | Blocked | | | |
+| S1.1 | [#4](https://github.com/Sodaguyprime/daybench-ask/issues/4) | Ask home, answer view, history | S0 | Blocked | | | |
+| S1.2 | [#5](https://github.com/Sodaguyprime/daybench-ask/issues/5) | Voice input | S1.1 | Blocked | | | |
+| S1.3 | [#6](https://github.com/Sodaguyprime/daybench-ask/issues/6) | Edge states | S1.1 | Blocked | | | |
+| S2 | [#7](https://github.com/Sodaguyprime/daybench-ask/issues/7) | Schedule & availability | S0 | Blocked | | | |
+| S3 | [#8](https://github.com/Sodaguyprime/daybench-ask/issues/8) | Money | S0 | Blocked | | | |
+| S4 | [#9](https://github.com/Sodaguyprime/daybench-ask/issues/9) | Customers | S0 | Blocked | | | |
+| S5 | [#10](https://github.com/Sodaguyprime/daybench-ask/issues/10) | Staff documents | S0 | Blocked | | | |
+| S6.1 | [#11](https://github.com/Sodaguyprime/daybench-ask/issues/11) | Rate limit, cap, kill switch | S0.3 | Blocked | | | |
+| S6.2 | [#12](https://github.com/Sodaguyprime/daybench-ask/issues/12) | Cached chip answers | S1.1, S2–S5 | Blocked | | | |
+| S7.1 | [#13](https://github.com/Sodaguyprime/daybench-ask/issues/13) | References and BRAND.md | none | Ready | | | |
+| S7.2+7.3 | [#14](https://github.com/Sodaguyprime/daybench-ask/issues/14) | Tokens and shell rearrange | S7.1, S0.1, S1.1 | Blocked | | | |
+| S7.4 | [#15](https://github.com/Sodaguyprime/daybench-ask/issues/15) | Motion | S7.3 | Blocked | | | |
+| S7.5 | [#16](https://github.com/Sodaguyprime/daybench-ask/issues/16) | Design review | S7.4, S2–S5 | Blocked | | | |
+| S8.1 | [#17](https://github.com/Sodaguyprime/daybench-ask/issues/17) | Deploy | S6.1 | Blocked | | | |
+| S8.2 | [#18](https://github.com/Sodaguyprime/daybench-ask/issues/18) | QA and evals | everything else | Blocked | | | |
+| S8.3 | [#19](https://github.com/Sodaguyprime/daybench-ask/issues/19) | README, video, post, submit | S8.2 | Blocked | | | |
