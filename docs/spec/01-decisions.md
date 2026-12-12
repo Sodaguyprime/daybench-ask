@@ -1,0 +1,25 @@
+# 01 · Decisions
+
+Append-only. When something changes, add a new line that replaces the old one; don't delete the old one. Format: date, decision, why.
+
+| # | Date | Decision | Why |
+|---|---|---|---|
+| D1 | 2026-12-12 | Track: **Application** | Daybench is a real tool people reopen, which is exactly what this track judges |
+| D2 | 2026-12-12 | Product: **Daybench Ask**, keeping the Daybench name | The hackathon doubles as marketing for the real product |
+| D3 | 2026-12-12 | A separate public repo, `Sodaguyprime/daybench-ask`, **public from day one** | Build in public; the repo link is required anyway |
+| D4 | 2026-12-12 | Copy **only demo-mode code** from Daybench. No Supabase, auth, packaging or license code. | The real Daybench is meant to be resold; a public repo must not leak it |
+| D5 | 2026-12-12 | Framework: **Next.js 16 + Tailwind 4 + TypeScript**, same as Daybench | Reuse components; an API route keeps the gateway key on the server |
+| D6 | 2026-12-12 | Model: **OpenUI Gateway first** | Free credits; it repairs broken OpenUI Lang while streaming; we need to learn its limits (Section 0.2) |
+| D7 | 2026-12-12 | Launch scope: **all four areas**: schedule, money, customers, staff documents | Breadth shows it's an app, not a one-trick demo |
+| D8 | 2026-12-12 | Layout: **ask-first home, normal pages kept** in the sidebar | Generated screens are the star; the pages prove it's real and act as a fallback |
+| D9 | 2026-12-12 | Button taps **change the demo data** (in the browser) | Strongest proof that OpenUI "does real work" |
+| D10 | 2026-12-12 | **One screen at a time** with a small back stack, not a feed | Feels like an app; the rules warn against chat windows |
+| D11 | 2026-12-12 | Input: **typing, suggestion chips and voice** | Chips let voters try it instantly; voice is great in the video |
+| D12 | 2026-12-12 | Sample business: **generic, in USD** | Global judges shouldn't have to think about rials |
+| D13 | 2026-12-12 | Language: **English for the demo and video**, but the code keeps EN/AR and RTL support | Arabic comes after the hackathon |
+| D14 | 2026-12-12 | Look: **"soft & rounded" cozy restyle**. Same layout and responsiveness, rearranged and re-skinned so it isn't the same-looking app | Ammar likes the current UI; it should feel new, not be rebuilt |
+| D15 | 2026-12-12 | Design skills: impeccable → design-taste → frontend-design + emil-design-eng → motion-framer → impeccable review | Ammar's chosen stack; design-taste's reference-derived system wins conflicts |
+| D16 | 2026-12-12 | Credit safety: **per-visitor rate limit, cached answers for chips, daily spending cap** | Voters on a public link could burn the free credits |
+| D17 | 2026-12-12 | Hosting: **Vercel** | Easiest for Next.js; a non-commercial hackathon demo is fine on Hobby |
+| D18 | 2026-12-12 | WhatsApp: **after** the web app is done | Meta setup is risky; it must not block the main entry |
+| D19 | 2026-12-12 | Two people work in parallel using sections, issues as locks, branch-per-section, PRs into `main`, and one log file per session | Nobody blocks or overwrites the other |

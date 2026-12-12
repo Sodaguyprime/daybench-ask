@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env
+.env.*
+!.env.example
+.scratch/
+*.log
+.DS_Store
+Thumbs.db
+coverage/
