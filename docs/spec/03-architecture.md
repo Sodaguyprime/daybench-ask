@@ -119,12 +119,13 @@ ASK_DAILY_CAP=500
 
 ## Testing (the seams; agree on them before writing tests)
 
-Proposed seams, to be confirmed with Ammar in Section 0.4:
+Agreed with Ammar on 2026-12-12 (Q4). Seams 1, 2, 3 and 6 are tested from S0.3; 4 and 5 arrive with S6:
 1. **Action handlers**: `dispatch(name, payload, store)` gives the expected store change, or rejects a bad payload.
 2. **Query functions** each component uses (for example `availability(store, date, from, to, service)`): pure functions, tested directly.
 3. **Context index builder**: its shape and size budget.
 4. **Limits**: allow, block and reset on a fake clock and a fake Redis.
 5. **Cache replay**: the replayed stream equals the recorded text.
+6. **Answer unwrapping**: `extractOpenUI(text)` strips the gateway's cloud wrapper and code fence, including mid-stream.
 
 Visual components get checked in the browser preview, not with unit tests.
 
