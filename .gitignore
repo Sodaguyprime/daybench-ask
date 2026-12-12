@@ -12,3 +12,4 @@ Thumbs.db
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+.impeccable/

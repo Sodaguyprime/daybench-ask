@@ -11,4 +11,4 @@ Answered questions move to `docs/spec/01-decisions.md`.
 | Q5 | What's the friend's GitHub username (to add as a collaborator)? | Ammar | Dec 12 |
 | ~~Q6~~ | ~~Sample business name~~: **Brightside Home Services** (D20) | Ammar | Answered Dec 12 |
 | Q7 | Upstash vs another limit store, once we see the Vercel Marketplace | S6.1 | Dec 16 |
-| Q8 | Launch model: stay on the free Gemini (~100 calls/day), add a few dollars of gateway credit for Claude Haiku 5.5, or bring our own Anthropic key? | Ammar | Before S8.1 (Dec 16) |
+| ~~Q8~~ | ~~Launch model~~: the free Gemini, no paid keys (D25) | Ammar | Answered Dec 12 |
