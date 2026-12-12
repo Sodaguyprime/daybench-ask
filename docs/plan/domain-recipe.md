@@ -48,7 +48,8 @@ export const moneyActions = {
     schema: z.object({ bookingId: z.string() }),  // checked before anything touches the store
     run: ({ bookingId }, { store, today }) => {
       ...
-      return { ok: true };                        // or { ok: false, error: "Nothing owed on this booking" }
+      const paymentId = store.addPayment({ ... });
+      return { ok: true, undo: (ctx) => ctx.store.removePayment(paymentId) };  // or { ok: false, error: "Nothing owed on this booking" }
     },
   }),
 };
@@ -59,7 +60,9 @@ trigger(`Mark ${name} paid`, undefined, { type: "markPaid", params: { bookingId:
 ```
 The first argument is the human-friendly message the page shows ("Done: Mark Julian Morris paid").
 
-Test seam 1: `dispatch("markPaid", payload, { store, today })` with a store double over `demoData`. Check the store call, and that a bad payload, unknown id or no-op changes nothing.
+**Every action that changes data returns an `undo`** (D30). The toast shows **Undo** only when there is one. `undo` gets a fresh `ctx` when it runs, so use `ctx.store`, never the `store` from the outer call: that one is stale by then. If a store method doesn't tell you what it created, make it return the new id (as `addPayment` does).
+
+Test seam 1: `dispatch("markPaid", payload, { store, today })` with a store double over `demoData`. Check the store call, and that a bad payload, unknown id or no-op changes nothing. Also call `result.undo(ctx)` and check the store is back where it started.
 
 The `ask` action type is reserved: it asks a new question (`FollowUpChips` uses it).
 
@@ -102,7 +105,7 @@ The `/api/ask` route can't import the library (react-lang needs client React), s
 `npm run dev`, open `/ask-test`, and ask a question your rules cover. Check that the answer picks your component, the figures match the normal pages, and the action changes the store. Each question costs one of about 100 free calls a day on your key: don't loop.
 
 ## Done checklist
-- [ ] Query and action tests written first and passing (`npm test`)
+- [ ] Query and action tests written first and passing (`npm test`), undo included
 - [ ] Props are parameters and aliases, not data
 - [ ] Three registration lines, prompt regenerated
 - [ ] Tried live on `/ask-test`, at phone width too

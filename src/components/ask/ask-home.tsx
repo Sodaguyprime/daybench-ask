@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { today } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useFmt } from "@/lib/use-fmt";
@@ -22,6 +22,11 @@ export function AskHome() {
   const ask = useAsk();
   const { toast, show, hide } = useToast();
   const [openId, setOpenId] = useState<string | null>(null);
+  // Undo runs later, against the store as it is then, not as it was when the action ran.
+  const storeRef = useRef(store);
+  useEffect(() => {
+    storeRef.current = store;
+  }, [store]);
 
   const onAsk = (q: string) => {
     hide();
@@ -33,12 +38,20 @@ export function AskHome() {
       if (typeof event.params.question === "string") onAsk(event.params.question);
       return;
     }
+    const msg = event.humanFriendlyMessage;
     const result = dispatch(event.type, event.params, { store, today: today() });
-    show(
-      result.ok
-        ? { ok: true, text: t("ask.done", { msg: event.humanFriendlyMessage }) }
-        : { ok: false, text: t("ask.failed", { msg: result.error }) },
-    );
+    if (!result.ok) return show({ ok: false, text: t("ask.failed", { msg: result.error }) });
+    const { undo } = result;
+    show({
+      ok: true,
+      text: t("ask.done", { msg }),
+      onUndo: undo
+        ? () => {
+            undo({ store: storeRef.current, today: today() });
+            show({ ok: true, text: t("ask.undone", { msg }) });
+          }
+        : undefined,
+    });
   };
 
   return (

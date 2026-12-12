@@ -171,9 +171,11 @@ function useStoreValue(initial: Data) {
       setBookings((xs) => xs.filter((b) => b.id !== id));
     },
 
+    /** Returns the new payment's id, so the payment can be undone. */
     addPayment: (p: Omit<Payment, "id">) => {
       const created = { ...p, id: newId() };
       setPayments((xs) => [...xs, created]);
+      return created.id;
     },
     removePayment: (id: string) => {
       setPayments((xs) => xs.filter((p) => p.id !== id));

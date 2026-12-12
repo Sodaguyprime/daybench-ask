@@ -4,7 +4,11 @@ import type { Store } from "@/lib/store";
 /** What an action handler gets: the live demo store and today's date (business local time). */
 export type ActionContext = { store: Store; today: string };
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+/**
+ * `undo` reverses the change (S1.1's toast offers it). Every action that changes data
+ * should return one. It gets a fresh context when called: the store it closed over is stale.
+ */
+export type ActionResult = { ok: true; undo?: (ctx: ActionContext) => void } | { ok: false; error: string };
 
 export type ActionHandler<S extends z.ZodType = z.ZodType> = {
   /** Checks the payload before anything touches the store. */

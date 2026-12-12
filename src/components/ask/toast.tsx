@@ -5,7 +5,8 @@ import { X } from "lucide-react";
 import { useFmt } from "@/lib/use-fmt";
 import { cx } from "../ui";
 
-export type ToastMsg = { text: string; ok: boolean };
+/** `onUndo` adds an Undo button (for actions that changed data). */
+export type ToastMsg = { text: string; ok: boolean; onUndo?: () => void };
 
 /** One toast at a time: a new one replaces the old. It hides itself after a few seconds. */
 export function useToast(ms = 5000) {
@@ -43,6 +44,11 @@ export function Toast({ toast, onClose }: { toast: ToastMsg | null; onClose: () 
           )}
         >
           <p className="min-w-0 flex-1">{toast.text}</p>
+          {toast.onUndo && (
+            <button type="button" onClick={toast.onUndo} className="min-h-9 shrink-0 rounded-lg px-3 font-semibold underline-offset-4 hover:bg-white/15 hover:underline">
+              {t("ask.undo")}
+            </button>
+          )}
           <button type="button" onClick={onClose} aria-label={t("ask.dismiss")} className={cx("grid size-9 shrink-0 place-items-center rounded-lg", toast.ok ? "hover:bg-white/15" : "hover:bg-surface")}>
             <X className="size-4" aria-hidden />
           </button>
