@@ -18,7 +18,7 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 | S5 | [#10](https://github.com/Sodaguyprime/daybench-ask/issues/10) | Staff documents | S0 | Blocked | | | |
 | S6.1 | [#11](https://github.com/Sodaguyprime/daybench-ask/issues/11) | Rate limit, cap, kill switch | S0.3 | Blocked | | | |
 | S6.2 | [#12](https://github.com/Sodaguyprime/daybench-ask/issues/12) | Cached chip answers | S1.1, S2–S5 | Blocked | | | |
-| S7.1 | [#13](https://github.com/Sodaguyprime/daybench-ask/issues/13) | References and BRAND.md | none | Ready | | | |
+| S7.1 | [#13](https://github.com/Sodaguyprime/daybench-ask/issues/13) | References and BRAND.md | none | In review | Ammar | s7.1-brand | [log](log/2026-12-12-s7.1-ammar.md) |
 | S7.2+7.3 | [#14](https://github.com/Sodaguyprime/daybench-ask/issues/14) | Tokens and shell rearrange | S7.1, S0.1, S1.1 | Blocked | | | |
 | S7.4 | [#15](https://github.com/Sodaguyprime/daybench-ask/issues/15) | Motion | S7.3 | Blocked | | | |
 | S7.5 | [#16](https://github.com/Sodaguyprime/daybench-ask/issues/16) | Design review | S7.4, S2–S5 | Blocked | | | |
