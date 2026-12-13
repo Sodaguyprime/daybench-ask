@@ -181,9 +181,11 @@ function useStoreValue(initial: Data) {
     removePayment: (id: string) => {
       setPayments((xs) => xs.filter((p) => p.id !== id));
     },
+    /** Returns the new expense's id, so it can be undone. */
     addExpense: (e: Omit<Expense, "id">) => {
       const created = { ...e, id: newId() };
       setExpenses((xs) => [...xs, created]);
+      return created.id;
     },
     removeExpense: (id: string) => {
       setExpenses((xs) => xs.filter((e) => e.id !== id));
