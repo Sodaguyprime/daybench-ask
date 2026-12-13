@@ -13,7 +13,7 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 | S1.2 | [#5](https://github.com/Sodaguyprime/daybench-ask/issues/5) | Voice input | S1.1 | Blocked | | | |
 | S1.3 | [#6](https://github.com/Sodaguyprime/daybench-ask/issues/6) | Edge states | S1.1 | Blocked | | | |
 | S2 | [#7](https://github.com/Sodaguyprime/daybench-ask/issues/7) | Schedule & availability | S0 | In review | Ammar | s2-schedule | (this PR) |
-| S3 | [#8](https://github.com/Sodaguyprime/daybench-ask/issues/8) | Money | S0 | Blocked | | | |
+| S3 | [#8](https://github.com/Sodaguyprime/daybench-ask/issues/8) | Money | S0 | In review | Ammar | s3-money | (this PR) |
 | S4 | [#9](https://github.com/Sodaguyprime/daybench-ask/issues/9) | Customers | S0 | Blocked | | | |
 | S5 | [#10](https://github.com/Sodaguyprime/daybench-ask/issues/10) | Staff documents | S0 | Blocked | | | |
 | S6.1 | [#11](https://github.com/Sodaguyprime/daybench-ask/issues/11) | Rate limit, cap, kill switch | S0.3 | Blocked | | | |
