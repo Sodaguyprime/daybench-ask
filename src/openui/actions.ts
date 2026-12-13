@@ -1,11 +1,13 @@
 import type { ActionContext, ActionHandler, ActionResult } from "./define";
 // One import line per domain (see docs/plan/domain-recipe.md).
 import { moneyActions } from "./domains/money/actions";
+import { scheduleActions } from "./domains/schedule/actions";
 
 export type { ActionContext, ActionResult } from "./define";
 
 const REGISTRY: Record<string, ActionHandler> = {
   ...moneyActions,
+  ...scheduleActions,
 };
 
 /**
