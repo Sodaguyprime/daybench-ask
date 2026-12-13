@@ -6,7 +6,7 @@ import { isIsoDate } from "../core/queries";
 type Data = Pick<BusinessData, "settings" | "employees" | "services" | "customers" | "bookings">;
 
 /** The staff the aliases name (all staff when none are given), or null if any alias is unknown. */
-function staffFor(data: Data, aliases?: string[]): Employee[] | null {
+export function staffFor(data: Pick<Data, "settings" | "employees" | "services" | "customers">, aliases?: string[] | null): Employee[] | null {
   if (!aliases || aliases.length === 0) return data.employees;
   const out: Employee[] = [];
   for (const alias of aliases) {
