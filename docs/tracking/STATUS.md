@@ -15,7 +15,7 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 | S2 | [#7](https://github.com/Sodaguyprime/daybench-ask/issues/7) | Schedule & availability | S0 | In review | Ammar | s2-schedule | (this PR) |
 | S3 | [#8](https://github.com/Sodaguyprime/daybench-ask/issues/8) | Money | S0 | In review | Ammar | s3-money | (this PR) |
 | S4 | [#9](https://github.com/Sodaguyprime/daybench-ask/issues/9) | Customers | S0 | Blocked | | | |
-| S5 | [#10](https://github.com/Sodaguyprime/daybench-ask/issues/10) | Staff documents | S0 | Blocked | | | |
+| S5 | [#10](https://github.com/Sodaguyprime/daybench-ask/issues/10) | Staff documents | S0 | In review | Ammar | s5-documents | (this PR) |
 | S6.1 | [#11](https://github.com/Sodaguyprime/daybench-ask/issues/11) | Rate limit, cap, kill switch | S0.3 | Blocked | | | |
 | S6.2 | [#12](https://github.com/Sodaguyprime/daybench-ask/issues/12) | Cached chip answers | S1.1, S2–S5 | Blocked | | | |
 | S7.1 | [#13](https://github.com/Sodaguyprime/daybench-ask/issues/13) | References and BRAND.md | none | Done | Ammar | s7.1-brand | [#22](https://github.com/Sodaguyprime/daybench-ask/pull/22) |
