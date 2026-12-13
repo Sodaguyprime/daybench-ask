@@ -142,10 +142,11 @@ function useStoreValue(initial: Data) {
       }
     },
 
-    /** One booking, or every visit of a series (pass a seriesId on each). */
+    /** One booking, or every visit of a series (pass a seriesId on each). Returns the new ids, so they can be undone. */
     addBookings: (bs: Omit<Booking, "id" | "status">[]) => {
       const created = bs.map((b) => ({ ...b, id: newId(), status: "scheduled" as const }));
       setBookings((xs) => [...xs, ...created]);
+      return created.map((b) => b.id);
     },
     newSeriesId: newId,
     setBookingStatus: (id: string, status: Booking["status"]) => {
@@ -171,9 +172,11 @@ function useStoreValue(initial: Data) {
       setBookings((xs) => xs.filter((b) => b.id !== id));
     },
 
+    /** Returns the new payment's id, so the payment can be undone. */
     addPayment: (p: Omit<Payment, "id">) => {
       const created = { ...p, id: newId() };
       setPayments((xs) => [...xs, created]);
+      return created.id;
     },
     removePayment: (id: string) => {
       setPayments((xs) => xs.filter((p) => p.id !== id));

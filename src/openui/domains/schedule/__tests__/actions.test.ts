@@ -15,7 +15,8 @@ function fakeStore() {
     ...data,
     updateBooking: vi.fn(),
     setBookingStatus: vi.fn(),
-    addBookings: vi.fn(),
+    addBookings: vi.fn((bs: unknown[]) => bs.map((_, i) => `new-${i}`)),
+    removeBooking: vi.fn(),
   };
   const ctx = { store, today: TODAY } as unknown as ActionContext;
   const writes = () => [store.updateBooking, store.setBookingStatus, store.addBookings].flatMap((f) => f.mock.calls);
@@ -28,7 +29,7 @@ describe("rescheduleJob", () => {
   it("moves a scheduled job to a free time, keeping its staff", () => {
     const { store, ctx } = fakeStore();
     const job = store.bookings.find((b) => b.status === "scheduled" && b.employeeIds.includes(ravi(store)) && b.date === TUESDAY)!;
-    expect(dispatch("rescheduleJob", { bookingId: job.id, date: NEXT_THURSDAY, startHour: 13 }, ctx)).toEqual({ ok: true });
+    expect(dispatch("rescheduleJob", { bookingId: job.id, date: NEXT_THURSDAY, startHour: 13 }, ctx)).toMatchObject({ ok: true });
     expect(store.updateBooking).toHaveBeenCalledWith(job.id, { date: NEXT_THURSDAY, startHour: 13 });
   });
 
@@ -65,7 +66,7 @@ describe("cancelJob and completeJob", () => {
   it("cancelJob cancels one scheduled visit", () => {
     const { store, ctx } = fakeStore();
     const job = store.bookings.find((b) => b.status === "scheduled")!;
-    expect(dispatch("cancelJob", { bookingId: job.id }, ctx)).toEqual({ ok: true });
+    expect(dispatch("cancelJob", { bookingId: job.id }, ctx)).toMatchObject({ ok: true });
     expect(store.setBookingStatus).toHaveBeenCalledWith(job.id, "cancelled");
   });
 
@@ -73,7 +74,7 @@ describe("cancelJob and completeJob", () => {
     const { store, ctx } = fakeStore();
     const due = { ...store.bookings.find((b) => b.status === "scheduled")!, id: "due", date: TODAY };
     store.bookings.push(due);
-    expect(dispatch("completeJob", { bookingId: "due" }, ctx)).toEqual({ ok: true });
+    expect(dispatch("completeJob", { bookingId: "due" }, ctx)).toMatchObject({ ok: true });
     expect(store.setBookingStatus).toHaveBeenCalledWith("due", "completed");
   });
 
@@ -99,7 +100,7 @@ describe("assignJob", () => {
     const ac = store.services.find((s) => s.name === "AC servicing")!;
     const customer = store.customers[3];
     const payload = { employeeId: ravi(store), customerId: customer.id, serviceId: ac.id, date: NEXT_THURSDAY, startHour: 13 };
-    expect(dispatch("assignJob", payload, ctx)).toEqual({ ok: true });
+    expect(dispatch("assignJob", payload, ctx)).toMatchObject({ ok: true });
     expect(store.addBookings).toHaveBeenCalledWith([
       { customerId: customer.id, serviceId: ac.id, date: NEXT_THURSDAY, startHour: 13, hours: ac.minHours, price: ac.price, notes: "", employeeIds: [ravi(store)], seriesId: null },
     ]);
@@ -126,5 +127,40 @@ describe("assignJob", () => {
     ];
     for (const payload of bad) expect(dispatch("assignJob", payload, ctx).ok, JSON.stringify(payload)).toBe(false);
     expect(writes()).toHaveLength(0);
+  });
+});
+
+describe("undo", () => {
+  /** Runs an action, then its undo with a fresh context, as the toast does. */
+  function runThenUndo(action: string, payload: (s: ReturnType<typeof fakeStore>["store"]) => object) {
+    const { store, ctx } = fakeStore();
+    const result = dispatch(action, payload(store), ctx);
+    if (!result.ok || !result.undo) throw new Error(`${action} gave no undo`);
+    const fresh = fakeStore();
+    result.undo(fresh.ctx);
+    return { store, fresh: fresh.store };
+  }
+  const scheduled = (s: ReturnType<typeof fakeStore>["store"]) => s.bookings.find((b) => b.status === "scheduled" && b.date === TUESDAY && b.employeeIds.includes(ravi(s)))!;
+
+  it("rescheduleJob's undo puts the job back where it was", () => {
+    const { store, fresh } = runThenUndo("rescheduleJob", (s) => ({ bookingId: scheduled(s).id, date: NEXT_THURSDAY, startHour: 13 }));
+    const job = scheduled(store);
+    expect(fresh.updateBooking).toHaveBeenCalledWith(job.id, { date: job.date, startHour: job.startHour });
+  });
+
+  it("cancelJob's and completeJob's undo set the job back to scheduled", () => {
+    const c = runThenUndo("cancelJob", (s) => ({ bookingId: scheduled(s).id }));
+    expect(c.fresh.setBookingStatus).toHaveBeenCalledWith(scheduled(c.store).id, "scheduled");
+    const { store, ctx } = fakeStore();
+    store.bookings.push({ ...scheduled(store), id: "due", date: TODAY });
+    const done = dispatch("completeJob", { bookingId: "due" }, ctx);
+    const fresh = fakeStore();
+    if (done.ok) done.undo?.(fresh.ctx);
+    expect(fresh.store.setBookingStatus).toHaveBeenCalledWith("due", "scheduled");
+  });
+
+  it("assignJob's undo removes the booking it made", () => {
+    const { fresh } = runThenUndo("assignJob", (s) => ({ employeeId: ravi(s), customerId: s.customers[0].id, serviceId: s.services[2].id, date: NEXT_THURSDAY, startHour: 13 }));
+    expect(fresh.removeBooking).toHaveBeenCalledWith("new-0");
   });
 });

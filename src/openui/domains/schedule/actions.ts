@@ -39,7 +39,8 @@ export const scheduleActions = {
       const problem = slotProblem(ctx, { date, startHour, hours: job.hours, employeeIds: job.employeeIds }, job.id);
       if (problem) return { ok: false, error: problem };
       ctx.store.updateBooking(bookingId, { date, startHour });
-      return { ok: true };
+      const was = { date: job.date, startHour: job.startHour };
+      return { ok: true, undo: (fresh) => fresh.store.updateBooking(bookingId, was) };
     },
   }),
 
@@ -51,7 +52,7 @@ export const scheduleActions = {
       if (!job) return { ok: false, error: "No such job" };
       if (job.status !== "scheduled") return { ok: false, error: `That job is already ${job.status}` };
       store.setBookingStatus(bookingId, "cancelled");
-      return { ok: true };
+      return { ok: true, undo: (fresh) => fresh.store.setBookingStatus(bookingId, "scheduled") };
     },
   }),
 
@@ -64,7 +65,7 @@ export const scheduleActions = {
       if (job.status !== "scheduled") return { ok: false, error: `That job is already ${job.status}` };
       if (job.date > today) return { ok: false, error: "That job hasn't happened yet" };
       store.setBookingStatus(bookingId, "completed");
-      return { ok: true };
+      return { ok: true, undo: (fresh) => fresh.store.setBookingStatus(bookingId, "scheduled") };
     },
   }),
 
@@ -81,8 +82,8 @@ export const scheduleActions = {
       const problem = slotProblem(ctx, { date, startHour, hours, employeeIds: [employeeId] });
       if (problem) return { ok: false, error: problem };
       const price = service.pricing === "fixed" ? service.price : service.price * hours;
-      store.addBookings([{ customerId, serviceId, date, startHour, hours, price, notes: "", employeeIds: [employeeId], seriesId: null }]);
-      return { ok: true };
+      const [bookingId] = store.addBookings([{ customerId, serviceId, date, startHour, hours, price, notes: "", employeeIds: [employeeId], seriesId: null }]);
+      return { ok: true, undo: (fresh) => fresh.store.removeBooking(bookingId) };
     },
   }),
 };

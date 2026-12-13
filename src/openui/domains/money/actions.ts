@@ -10,8 +10,8 @@ export const moneyActions = {
       if (!booking) return { ok: false, error: "No such booking" };
       const owed = store.owedFor(booking);
       if (owed <= 0) return { ok: false, error: "Nothing owed on this booking" };
-      store.addPayment({ bookingId, amount: owed, method: "cash", date: today });
-      return { ok: true };
+      const paymentId = store.addPayment({ bookingId, amount: owed, method: "cash", date: today });
+      return { ok: true, undo: (ctx) => ctx.store.removePayment(paymentId) };
     },
   }),
 };
