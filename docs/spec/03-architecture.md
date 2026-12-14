@@ -72,7 +72,7 @@ src/
     actions.ts                action registry + dispatch
     context.ts                builds the compact context index
     prompt.ts                 system prompt = generated + rules from each domain
-    cache/                    recorded chip answers (*.oui.txt) + manifest.json
+    cache/                    recorded chip answers (recordings.json), lookup, replay, date placeholders
     domains/
       core/                   Stack, Heading, Stat, Callout, EmptyState, FollowUpChips…
       schedule/               components.tsx, actions.ts, rules.md, *.test.ts
@@ -100,7 +100,7 @@ The store should become **demo-only**: remove the Supabase branch entirely rathe
 
 ## Credit safety (Section 6)
 
-- **Cached chips**: in Section 6.2 we record each chip's real gateway answer into `src/openui/cache/`. `/api/ask` replays it with realistic chunk timing (about 30 ms per chunk) so it still looks like streaming. Re-record whenever components change.
+- **Cached chips**: in Section 6.2 we record each chip's real gateway answer, in English and Arabic, into `src/openui/cache/recordings.json` (`npm run record-chips`). `/api/ask` replays it before the limits, with realistic chunk timing (about 30 ms per chunk) so it still looks like streaming. Only a chip asked fresh is replayed; mid-conversation it goes live. Dates are stored as placeholders and filled with the visitor's today (D36). Re-record whenever components change: the recordings test fails until you do.
 - **Per-visitor rate limit**: about 15 live questions per visitor per day, keyed by a hash of the IP and a cookie id. Chips don't count.
 - **Daily cap**: a global count of live requests (and tokens, if the gateway reports them) per UTC day. Past the cap, only chips work. Both limits are environment variables.
 - **Kill switch**: `ASK_LIVE=0` makes the whole app cache-only.

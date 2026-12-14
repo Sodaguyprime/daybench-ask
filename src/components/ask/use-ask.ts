@@ -41,14 +41,13 @@ export function useAsk() {
   useEffect(() => stop, [stop]);
 
   const ask = useCallback(
-    async (question: string, { replace = false } = {}) => {
+    async (question: string, { replace = false, fresh = false } = {}) => {
       stop();
       setError(null);
       const ctrl = new AbortController();
       run.current = ctrl;
       setStreaming(true);
-      // A retry replaces the answer on screen, so its context is the conversation before it.
-      const turns = H.turnsFor(replace ? H.back(historyRef.current) : historyRef.current);
+      const turns = H.turnsToSend(historyRef.current, { replace, fresh });
       setHistory((h) => H.push(replace ? H.back(h) : h, { question, text: "" }));
       const s = storeRef.current;
       try {

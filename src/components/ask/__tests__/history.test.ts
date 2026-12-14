@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { back, canBack, canForward, current, emptyHistory, forward, HISTORY_MAX, push, setText, TURN_MAX_CHARS, turnsFor } from "../history";
+import { back, canBack, canForward, current, emptyHistory, forward, HISTORY_MAX, push, setText, TURN_MAX_CHARS, turnsFor, turnsToSend } from "../history";
 
 const a = (q: string) => ({ question: q, text: `root = Text("${q}")` });
 
@@ -71,5 +71,21 @@ describe("turnsFor (follow-up context)", () => {
     const turns = turnsFor(h);
     expect(turns.map((t) => t.question)).toEqual(["big"]);
     expect(turns[0].answer.length).toBe(TURN_MAX_CHARS);
+  });
+});
+
+describe("turnsToSend", () => {
+  const twoAnswers = push(push(emptyHistory(), a("Who owes me?")), a("And last month?"));
+
+  it("sends the conversation with a follow-up", () => {
+    expect(turnsToSend(twoAnswers)).toHaveLength(2);
+  });
+
+  it("sends the conversation before the answer a retry replaces", () => {
+    expect(turnsToSend(twoAnswers, { replace: true })).toEqual([{ question: "Who owes me?", answer: a("Who owes me?").text }]);
+  });
+
+  it("sends nothing for a suggestion chip, so it can be answered from its recording (S6.2)", () => {
+    expect(turnsToSend(twoAnswers, { fresh: true })).toEqual([]);
   });
 });

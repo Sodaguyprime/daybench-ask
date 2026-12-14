@@ -21,6 +21,11 @@ export function toMessages(system: string, turns: Turn[], user: string): Message
   ];
 }
 
+/** The user message for one question. Shared by /api/ask and the chip recorder, so recordings match live asks. */
+export function questionMessage(context: string, question: string): string {
+  return `Context index:\n${context}\n\nQuestion: ${question}`;
+}
+
 /** Streams the model's text for one question. Server only: the key never reaches the browser. */
 export async function* streamAnswer(system: string, user: string, turns: Turn[] = []): AsyncGenerator<string> {
   const apiKey = process.env.THESYS_API_KEY;
