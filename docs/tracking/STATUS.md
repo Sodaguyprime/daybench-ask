@@ -19,9 +19,9 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 | S6.1 | [#11](https://github.com/Sodaguyprime/daybench-ask/issues/11) | Rate limit, cap, kill switch | S0.3 | In review | Mohanad | s1.3-s4-s6.1 | |
 | S6.2 | [#12](https://github.com/Sodaguyprime/daybench-ask/issues/12) | Cached chip answers | S1.1, S2–S5 | Blocked | | | |
 | S7.1 | [#13](https://github.com/Sodaguyprime/daybench-ask/issues/13) | References and BRAND.md | none | Done | Ammar | s7.1-brand | [#22](https://github.com/Sodaguyprime/daybench-ask/pull/22) |
-| S7.2+7.3 | [#14](https://github.com/Sodaguyprime/daybench-ask/issues/14) | Tokens and shell rearrange | S7.1, S0.1, S1.1 | In review | Ammar | s7.2-tokens-shell | |
-| S7.4 | [#15](https://github.com/Sodaguyprime/daybench-ask/issues/15) | Motion | S7.3 | In review | Ammar | s7.2-tokens-shell | |
-| S7.5 | [#16](https://github.com/Sodaguyprime/daybench-ask/issues/16) | Design review | S7.4, S2–S5 | In review | Ammar | s7.2-tokens-shell | |
+| S7.2+7.3 | [#14](https://github.com/Sodaguyprime/daybench-ask/issues/14) | Tokens and shell rearrange | S7.1, S0.1, S1.1 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
+| S7.4 | [#15](https://github.com/Sodaguyprime/daybench-ask/issues/15) | Motion | S7.3 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
+| S7.5 | [#16](https://github.com/Sodaguyprime/daybench-ask/issues/16) | Design review | S7.4, S2–S5 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
 | S8.1 | [#17](https://github.com/Sodaguyprime/daybench-ask/issues/17) | Deploy | S6.1 | Blocked | | | |
 | S8.2 | [#18](https://github.com/Sodaguyprime/daybench-ask/issues/18) | QA and evals | everything else | Blocked | | | |
 | S8.3 | [#19](https://github.com/Sodaguyprime/daybench-ask/issues/19) | README, video, post, submit | S8.2 | Blocked | | | |
