@@ -63,16 +63,17 @@ export function AskHome() {
         </>
       ) : (
         <>
-          <div className="flex flex-col gap-5 pt-[6vh] text-center md:pt-[12vh]">
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{t("ask.title")}</h1>
+          <div className="flex animate-enter flex-col gap-6 pt-[4vh] text-center md:pt-[10vh]">
+            <h1 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] md:text-4xl">{t("ask.title")}</h1>
             <AskBar onAsk={onAsk} big />
             <SuggestionChips onAsk={onAsk} />
           </div>
-          <section aria-labelledby="today-glance" className="mt-4">
-            <h2 id="today-glance" className="mb-2 text-sm font-medium text-muted">
+          {/* Today's glance sits on the schedule pastel panel, with a flat white card inside (BRAND.md, Area panels). */}
+          <section aria-labelledby="today-glance" className="mt-6 animate-rise rounded-panel bg-sched p-4 [animation-delay:80ms] sm:p-8 md:p-10">
+            <h2 id="today-glance" className="mb-4 px-1 font-display text-2xl leading-tight tracking-[-0.02em] sm:mb-6 md:text-[1.75rem]">
               {t("ask.today")}
             </h2>
-            <ScheduleGlance onOpen={setOpenId} />
+            <ScheduleGlance onOpen={setOpenId} flat />
           </section>
         </>
       )}

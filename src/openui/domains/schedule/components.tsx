@@ -5,15 +5,22 @@ import { useState } from "react";
 import { z } from "zod/v4";
 import { today } from "@/lib/format";
 import { useStore, type Store } from "@/lib/store";
+import { staffTone } from "@/lib/color";
 import { useFmt, type Fmt } from "@/lib/use-fmt";
 import type { Booking } from "@/lib/types";
 import { resolveAlias } from "@/openui/context";
 import { closedReason, dayJobs, findJob, freeWindows, weekCounts, type Closed, type Window } from "./queries";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+
+/** A staff member's soft tint and ring (BRAND.md staff colours), for their jobs and free windows. */
+const toneOf = (store: Store, employeeId: string) => {
+  const t = staffTone(employeeId, store.employees);
+  return cx(t.tint, t.ring);
+};
 const CARD = "rounded-xl border border-line bg-white";
 const PRIMARY = "min-h-11 rounded-lg bg-navy px-4 text-sm font-medium text-white hover:bg-navy-hover";
-const SECONDARY = "min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-surface";
+const SECONDARY = "min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-fill";
 const INPUT = "min-h-11 rounded-lg border border-line bg-white px-3 text-sm";
 
 const staffProp = z.array(z.string()).optional();
@@ -59,7 +66,7 @@ export const DayTimeline = defineComponent({
               ) : (
                 <ul className="flex min-w-0 flex-1 flex-col gap-2">
                   {jobs.map((b) => (
-                    <li key={b.id} className="rounded-lg bg-navy-50 px-3 py-2 text-sm">
+                    <li key={b.id} className={cx("rounded-block px-3 py-2 text-sm ring-1 ring-inset", toneOf(store, employee.id))}>
                       <p className="num font-medium">{fmt.timeRange(b.startHour, b.hours)}</p>
                       <p className="truncate">
                         {jobLine(store, b)}
@@ -195,7 +202,7 @@ export const StaffAvailability = defineComponent({
                     {windows.map((w) => {
                       const key = `${employee.id}-${w.start}`;
                       return (
-                        <li key={key} className="flex items-center gap-2 rounded-lg bg-navy-50 py-1 ps-3 pe-1 text-sm">
+                        <li key={key} className={cx("flex items-center gap-2 rounded-control py-1 ps-3 pe-1 text-sm ring-1 ring-inset", toneOf(store, employee.id))}>
                           <span className="num">{fmt.timeRange(w.start, w.end - w.start)}</span>
                           <button type="button" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)} className={SECONDARY}>
                             Assign
@@ -389,7 +396,7 @@ export const WeekStrip = defineComponent({
                 onClick={() => trigger(question, undefined, { type: "ask", params: { question } })}
                 aria-label={d.closed ? `${long}: closed` : `${long}: ${d.count} jobs`}
                 className={cx(
-                  "flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center hover:bg-surface",
+                  "flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center hover:bg-fill",
                   d.date === now ? "border-navy" : "border-line",
                   d.closed ? "bg-surface text-muted" : "bg-white",
                 )}

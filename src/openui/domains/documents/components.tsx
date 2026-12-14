@@ -14,7 +14,7 @@ import { docReminderText, documentGroups, staffSummary, type DocRow } from "./qu
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const CARD = "rounded-xl border border-line bg-white";
 const PRIMARY = "min-h-11 rounded-lg bg-navy px-4 text-sm font-medium text-white hover:bg-navy-hover disabled:opacity-50";
-const SECONDARY = "min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-surface";
+const SECONDARY = "min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-fill";
 const INPUT = "min-h-11 rounded-lg border border-line bg-white px-3 text-sm";
 
 const STATUS_TEXT: Record<DocStatus, string> = { expired: "Expired", expiring: "Expiring soon", valid: "Valid" };

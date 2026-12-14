@@ -44,7 +44,7 @@ export const CustomerList = defineComponent({
               <button
                 type="button"
                 onClick={() => trigger(q, undefined, { type: "ask", params: { question: q } })}
-                className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start hover:bg-surface"
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start hover:bg-fill"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{r.name}</span>

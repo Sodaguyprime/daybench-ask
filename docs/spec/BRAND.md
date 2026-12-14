@@ -30,6 +30,7 @@ Light theme only (Craft is light, 64% `#fcf9f7`).
 | `--muted` | `#5a5958` | Supporting text, **placeholders**, labels (ink @65%, 6.7:1 on page) | Craft text @65% |
 | `--line` | `rgb(0 0 0 / 0.1)` | Borders, dividers | Craft borders (black @10–12%) |
 | `--line-strong` | `rgb(0 0 0 / 0.12)` | Input borders, 2px rings | Craft borders |
+| `--fill` | `rgb(0 0 0 / 0.06)` | Hover on white, neutral tags, segmented controls | Craft neutral tag fill (see Tag) |
 
 **Area pastels** (one per area; panels, icon tiles, chips, calendar blocks). Ink text only on these, because muted text drops under 4.5:1 on blue and green.
 
@@ -120,6 +121,8 @@ Keep Daybench's layout and breakpoints. These are the rearrangements:
 | `--ease-house` | `cubic-bezier(.2, .7, .64, 1.1)` | Small presses, chip taps (slight overshoot) | Daybridge `--ease-house` |
 | Durations | 150ms press, 250ms panel, 350ms answer screen | | S7.4 chooses within these |
 
+**In code (S7.4):** `animate-rise` (answer panel, 350ms), `animate-enter` (blocks, pills, toasts, 250ms), `animate-fade` (screens, backdrops), `animate-sheet` (dialogs), and the `press` utility (scale .97 on `:active`, `--ease-house`, 150ms). Each streamed answer block rises in once as it arrives (`.answer-stack`). CSS only: no motion library.
+
 Reduced motion: swap movement for a 150ms opacity fade. Never `transition: none !important` globally (audit P2).
 
 ## Imagery
@@ -143,9 +146,9 @@ No photos or illustrations. The product UI *is* the imagery: answer screens, car
 ## Where things live
 | What | Where |
 |---|---|
-| Tokens (`@theme`) | `src/app/globals.css` (S7.2) |
+| Tokens (`@theme`) | `src/app/globals.css` (S7.2). Tailwind's `rounded-sm…3xl` and `shadow-lg/xl` are remapped to the radii and `--shadow-pop` above, so old classes follow. `bg-surface` is the page tone (a soft fill), `bg-white` is the card surface. `navy-*` classes are legacy aliases of `brand-*`; new code uses `brand-*` |
 | Fonts | `src/app/layout.tsx` via `next/font/google` (S7.2) |
-| Area/staff colours | `src/lib/color.ts` (S7.2) |
+| Area/staff colours | `src/lib/color.ts`: `staffTone(id, employees)` gives a staff member's fill, tint and ring classes (calendar blocks, timeline, team avatars) |
 | Chart colours | `income-chart.tsx` reads CSS variables (S7.2, audit P2) |
 | Shell (pill bar, tabs) | `src/components/app-shell.tsx` (S7.3) |
 | Base components | `src/components/ui.tsx` |

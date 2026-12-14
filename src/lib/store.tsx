@@ -61,7 +61,7 @@ function useStoreValue(initial: Data) {
 
   // Brand colour re-themes the whole UI through the --navy token.
   useEffect(() => {
-    document.documentElement.style.setProperty("--navy", settings.brandColor);
+    document.documentElement.style.setProperty("--brand", settings.brandColor);
   }, [settings.brandColor]);
 
   /** Picked files (photos, logo, documents) live only for this visit, as object URLs. */

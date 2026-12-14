@@ -14,11 +14,11 @@ export function Button({ variant = "primary", className, ...props }: ButtonHTMLA
     <button
       {...props}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-navy text-white hover:bg-navy-hover",
-        variant === "secondary" && "border border-line bg-white text-ink hover:bg-surface",
-        variant === "ghost" && "text-ink hover:bg-surface",
-        // No warning colour in this design: a destructive action is solid black, behind a confirmation.
+        "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "bg-brand text-white hover:bg-brand-hover",
+        variant === "secondary" && "bg-white text-ink shadow-soft hover:bg-fill",
+        variant === "ghost" && "rounded-control text-ink hover:bg-fill",
+        // No warning colour in this design: a destructive action is solid ink, behind a confirmation.
         variant === "danger" && "bg-ink text-white hover:bg-ink/85",
         className,
       )}
@@ -26,14 +26,15 @@ export function Button({ variant = "primary", className, ...props }: ButtonHTMLA
   );
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-xl border border-line bg-white", className)}>{children}</section>;
+/** A white card. On the page it floats on a soft shadow; `flat` drops it for cards on a pastel panel (BRAND.md: shadow or border, never both). */
+export function Card({ children, className, flat }: { children: ReactNode; className?: string; flat?: boolean }) {
+  return <section className={cx("rounded-card bg-white", !flat && "shadow-soft", className)}>{children}</section>;
 }
 
 export function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-5 py-3">
-      <h2 className="font-display text-base font-semibold">{title}</h2>
+    <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6">
+      <h2 className="text-base font-medium">{title}</h2>
       {action}
     </div>
   );
@@ -43,8 +44,8 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+        <h1 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] md:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-base text-muted">{subtitle}</p>}
       </div>
       {action}
     </header>
@@ -53,12 +54,12 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 /** A headline number. With `href` the whole tile is a link to where that number comes from. */
 export function Stat({ label, value, hint, emphasis, href }: { label: string; value: ReactNode; hint?: string; emphasis?: boolean; href?: string }) {
-  const cls = cx("block min-w-0 rounded-xl border p-4 sm:p-5", emphasis ? "border-navy bg-navy text-white" : "border-line bg-white", href && "hover:border-navy-300");
+  const cls = cx("block min-w-0 rounded-card p-4 shadow-soft sm:p-6", emphasis ? "bg-brand text-white" : "bg-white", href && "transition-shadow hover:shadow-pop");
   const body = (
     <>
-      <p className={cx("text-sm", emphasis ? "text-navy-100" : "text-muted")}>{label}</p>
-      <p className="num mt-2 font-display text-xl font-bold tracking-tight sm:text-2xl">{value}</p>
-      {hint && <p className={cx("mt-1 text-xs", emphasis ? "text-navy-100" : "text-muted")}>{hint}</p>}
+      <p className={cx("text-sm", emphasis ? "text-white/80" : "text-muted")}>{label}</p>
+      <p className="num mt-2 text-xl font-semibold sm:text-2xl">{value}</p>
+      {hint && <p className={cx("mt-1 text-xs", emphasis ? "text-white/80" : "text-muted")}>{hint}</p>}
     </>
   );
   return href ? (
@@ -96,9 +97,9 @@ export function PayBadge({ state }: { state: PaymentState }) {
 export function DocBadge({ status }: { status: DocStatus }) {
   const { t } = useFmt();
   const map = {
-    expired: "bg-ink text-white border-ink",
-    expiring: "bg-white text-ink border-ink border-dashed",
-    valid: "bg-navy-50 text-navy border-navy-100",
+    expired: "bg-alert text-ink border-alert-deep",
+    expiring: "bg-docs-tint text-ink border-docs-deep border-dashed",
+    valid: "bg-money-tint text-ink border-money-deep",
   } as const;
   return (
     <span className={cx("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap", map[status])}>
@@ -122,7 +123,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const inputCls =
-  "min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-muted/70 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy-100";
+  "min-h-11 w-full rounded-control border border-line-strong bg-white px-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;
@@ -193,24 +194,24 @@ export function Modal({
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-ink/40 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cx(
-          "flex max-h-[92vh] w-full flex-col overflow-hidden bg-white shadow-xl",
-          side ? "rounded-t-2xl sm:ms-auto sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none" : cx("rounded-t-2xl sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg"),
+          "flex max-h-[92vh] w-full animate-sheet flex-col overflow-hidden bg-white shadow-pop",
+          side ? "rounded-t-card sm:m-3 sm:ms-auto sm:h-[calc(100%-1.5rem)] sm:max-h-none sm:max-w-md sm:rounded-card" : cx("rounded-t-card sm:rounded-card", wide ? "sm:max-w-2xl" : "sm:max-w-lg"),
         )}
       >
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="font-display text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label={t("common.close")} className="-me-2 grid size-11 place-items-center rounded-lg hover:bg-surface">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h2 className="font-display text-2xl leading-tight">{title}</h2>
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="-me-2 grid size-11 place-items-center rounded-full hover:bg-fill">
             <X className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto p-5">{children}</div>
+        <div className="overflow-y-auto p-6">{children}</div>
       </div>
     </div>
   );
@@ -277,7 +278,7 @@ export function Tabs<T extends string>({
   labelledBy?: string;
 }) {
   return (
-    <div role="group" aria-labelledby={labelledBy} className="inline-flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
+    <div role="group" aria-labelledby={labelledBy} className="inline-flex flex-wrap gap-1 rounded-full bg-fill p-1">
       {options.map((o) => (
         <button
           type="button"
@@ -285,8 +286,8 @@ export function Tabs<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            "min-h-9 rounded-md px-3 text-sm font-medium",
-            value === o.value ? "bg-white text-navy shadow-sm" : "text-muted hover:text-ink",
+            "press min-h-11 rounded-full px-4 text-sm font-medium",
+            value === o.value ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink",
           )}
         >
           {o.label}

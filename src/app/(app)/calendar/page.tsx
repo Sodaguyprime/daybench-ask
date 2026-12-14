@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { staffTone } from "@/lib/color";
 import { addDays, initials, parseDate, startOfWeek, today } from "@/lib/format";
 import { useFmt } from "@/lib/use-fmt";
 import { layoutDay } from "@/lib/scheduling";
@@ -11,7 +12,8 @@ import { BookingDetail, NewBookingModal } from "@/components/booking-forms";
 import { Button, PageHeader, Select, cx } from "@/components/ui";
 
 const HOUR_PX = 56;
-const HATCH = "bg-[repeating-linear-gradient(45deg,#f1f2f4_0_6px,#fff_6px_12px)]";
+// A day off is the page tone with an "Off" label, not a hatch (BRAND.md, Components).
+const HATCH = "bg-page";
 
 export default function CalendarPage() {
   const store = useStore();
@@ -71,7 +73,7 @@ export default function CalendarPage() {
         <Button variant="secondary" onClick={() => go(1)} aria-label={t("common.nextWeek")} className="px-3">
           <ChevronRight className="size-4 rtl:rotate-180" />
         </Button>
-        <p className="ms-2 font-display font-semibold">
+        <p className="ms-2 font-medium">
           {f.date(days[0], { day: "numeric", month: "short" })} – {f.date(days[6], { day: "numeric", month: "short", year: "numeric" })}
         </p>
         {store.employees.length > 0 && (
@@ -85,8 +87,8 @@ export default function CalendarPage() {
           </Select>
         )}
         <div className="ms-auto flex items-center gap-4 text-xs text-muted">
-          <Legend className="bg-navy" label={t("cal.booked")} />
-          <Legend className="border border-navy bg-white" label={t("cal.done")} />
+          <Legend className="bg-sched ring-1 ring-sched-deep/40 ring-inset" label={t("cal.booked")} />
+          <Legend className="bg-sched-tint ring-1 ring-sched-deep/40 ring-inset" label={t("cal.done")} />
           <Legend className={cx(HATCH, "border border-line")} label={t("cal.dayOff")} />
         </div>
       </div>
@@ -117,7 +119,7 @@ export default function CalendarPage() {
           <div className="w-16 shrink-0 border-e border-line">
             <div className="h-16 border-b border-line" />
             {HOURS.map((h) => (
-              <div key={h} className="num relative text-end text-[11px] text-muted" style={{ height: HOUR_PX }}>
+              <div key={h} className="num relative text-end text-xs text-muted" style={{ height: HOUR_PX }}>
                 <span className="absolute -top-2 end-2 whitespace-nowrap">{f.time(h)}</span>
               </div>
             ))}
@@ -140,7 +142,7 @@ export default function CalendarPage() {
                   onClick={() => !weekly(d) && store.toggleDayOff(d)}
                   disabled={weekly(d)}
                   title={weekly(d) ? t("cal.weeklyOff") : off ? t("cal.makeWorking") : t("cal.markOff")}
-                  className={cx("flex h-16 w-full flex-col items-center justify-center border-b border-line", !weekly(d) && "hover:bg-surface", d === now && "text-navy")}
+                  className={cx("flex h-16 w-full flex-col items-center justify-center border-b border-line", !weekly(d) && "hover:bg-fill", d === now && "text-navy")}
                 >
                   <span className="text-xs tracking-wide text-muted uppercase">{f.date(d, { weekday: "short" })}</span>
                   <span className={cx("num grid size-8 place-items-center rounded-full font-display font-semibold", d === now && "bg-navy text-white")}>
@@ -170,6 +172,8 @@ export default function CalendarPage() {
                     const crew = b.employeeIds.map((id) => store.employee(id)?.name).filter((x): x is string => !!x);
                     // Three or more side by side: a card is too narrow for time and area, so it shows the first name only.
                     const compact = n >= 3;
+                    // Daybridge blocks: the first crew member's pastel, an inset ring of the same hue; done jobs go to the tint.
+                    const tone = staffTone(b.employeeIds[0], store.employees);
                     const when = f.timeRange(b.startHour, b.hours);
                     return (
                       <button
@@ -179,9 +183,10 @@ export default function CalendarPage() {
                         title={[c?.name, when, crew.join(t("common.listComma"))].filter(Boolean).join("\n")}
                         className={cx(
                           // Lines never shrink: a short job clips at the bottom instead of drawing lines over each other.
-                          "absolute flex flex-col justify-start overflow-hidden rounded-md py-1 text-start text-xs shadow-sm *:shrink-0",
+                          "press absolute flex flex-col justify-start overflow-hidden rounded-block py-1 text-start text-xs ring-1 ring-inset hover:brightness-95 *:shrink-0",
                           compact ? "px-1" : "px-2",
-                          done ? "border border-navy bg-white text-navy" : "bg-navy text-white hover:bg-navy-hover",
+                          tone.ring,
+                          done ? cx(tone.tint, "text-ink-soft") : cx(tone.fill, "text-ink"),
                         )}
                         style={{
                           top: (b.startHour - FIRST) * HOUR_PX + 2,
@@ -190,32 +195,37 @@ export default function CalendarPage() {
                           width: `calc(${100 / n}% - 4px)`,
                         }}
                       >
-                        <span className="block truncate font-semibold" aria-hidden>
-                          {compact ? c?.name.split(" ")[0] : c?.name}
+                        <span className="flex items-center gap-1 font-semibold" aria-hidden>
+                          {done && <Check className="size-3 shrink-0" strokeWidth={2.5} />}
+                          <span className="truncate">{compact ? c?.name.split(" ")[0] : c?.name}</span>
                         </span>
                         {!compact && (
                           <>
-                            <span className="num block truncate opacity-80" aria-hidden>
+                            <span className="num block truncate text-ink-soft" aria-hidden>
                               {when}
                             </span>
-                            <span className="block truncate opacity-80" aria-hidden>
+                            <span className="block truncate text-ink-soft" aria-hidden>
                               {c?.area}
                             </span>
                           </>
                         )}
                         {crew.length > 0 && (
                           <span className="mt-auto flex flex-wrap gap-0.5 pt-1" aria-hidden>
-                            {crew.map((name) => (
-                              <span
-                                key={name}
-                                className={cx(
-                                  "grid size-5 place-items-center rounded-full text-[9px] font-bold",
-                                  done ? "bg-navy-50 text-navy" : "bg-white/20 text-white",
-                                )}
-                              >
-                                {initials(name)}
-                              </span>
-                            ))}
+                            {b.employeeIds.map((id) => {
+                              const name = store.employee(id)?.name;
+                              if (!name) return null;
+                              return (
+                                <span
+                                  key={id}
+                                  className={cx(
+                                    "grid size-6 place-items-center rounded-full text-xs font-semibold text-ink ring-2 ring-white",
+                                    staffTone(id, store.employees).fill,
+                                  )}
+                                >
+                                  {initials(name)}
+                                </span>
+                              );
+                            })}
                           </span>
                         )}
                       </button>

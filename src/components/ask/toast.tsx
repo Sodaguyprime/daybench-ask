@@ -39,17 +39,17 @@ export function Toast({ toast, onClose }: { toast: ToastMsg | null; onClose: () 
       {toast && (
         <div
           className={cx(
-            "pointer-events-auto flex min-h-12 max-w-md items-center gap-3 rounded-2xl py-2 ps-4 pe-2 text-sm shadow-lg",
+            "pointer-events-auto flex min-h-12 max-w-md animate-enter items-center gap-3 rounded-full py-1.5 ps-5 pe-1.5 text-sm shadow-pop",
             toast.ok ? "bg-ink text-white" : "border border-ink bg-white text-ink",
           )}
         >
           <p className="min-w-0 flex-1">{toast.text}</p>
           {toast.onUndo && (
-            <button type="button" onClick={toast.onUndo} className="min-h-9 shrink-0 rounded-lg px-3 font-semibold underline-offset-4 hover:bg-white/15 hover:underline">
+            <button type="button" onClick={toast.onUndo} className="press min-h-11 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:bg-white/15 hover:underline">
               {t("ask.undo")}
             </button>
           )}
-          <button type="button" onClick={onClose} aria-label={t("ask.dismiss")} className={cx("grid size-9 shrink-0 place-items-center rounded-lg", toast.ok ? "hover:bg-white/15" : "hover:bg-surface")}>
+          <button type="button" onClick={onClose} aria-label={t("ask.dismiss")} className={cx("press grid size-11 shrink-0 place-items-center rounded-full", toast.ok ? "hover:bg-white/15" : "hover:bg-fill")}>
             <X className="size-4" aria-hidden />
           </button>
         </div>

@@ -264,7 +264,7 @@ export function demoData(today: string): BusinessData {
     settings: {
       businessName: "Brightside Home Services",
       logoPath: null,
-      brandColor: "#13285c",
+      brandColor: "#030302",
       docWarnDays: 30,
       workingDays: [false, true, true, true, true, true, false],
       dayStart: DAY_START,

@@ -32,19 +32,19 @@ const NAV = [
   { href: "/money", label: "nav.money", icon: Wallet },
 ] as const satisfies readonly { href: string; label: TKey; icon: unknown }[];
 
-/** Business logo, or its first letter on a brand-colour tile. */
+/** Business logo, or its first letter on a brand-colour circle. */
 export function BrandMark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   if (logoUrl)
     // eslint-disable-next-line @next/next/no-img-element -- signed Storage URLs expire; next/image would cache them
-    return <img src={logoUrl} alt="" className="size-8 shrink-0 rounded-lg object-contain" />;
+    return <img src={logoUrl} alt="" className="size-8 shrink-0 rounded-full object-contain" />;
   return (
-    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-navy font-display text-sm font-bold text-white">
+    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-brand font-display text-base text-white">
       {initials(name)[0]}
     </span>
   );
 }
 
-const SIDE_ITEM = "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium";
+const SIDE_ITEM = "flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm font-medium transition-colors";
 
 function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path.startsWith(href);
@@ -61,17 +61,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const wide = path.startsWith("/calendar");
 
   return (
-    <div className="min-h-screen bg-surface md:flex">
-      {/* Desktop sidebar: collapses to icons so wide pages (the calendar) get the room. */}
+    <div className="min-h-screen bg-page md:flex">
+      {/* Desktop sidebar: a white panel floating on the page (Craft nav). Collapses to icons so wide pages get the room. */}
       <aside
         className={cx(
-          "sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-e border-line bg-white transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
+          "sticky top-4 m-4 me-0 hidden h-[calc(100vh-2rem)] shrink-0 flex-col overflow-hidden rounded-card bg-white shadow-bar transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
           collapsed ? "w-[72px]" : "w-60",
         )}
       >
-        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-5">
+        <div className={cx("flex h-16 shrink-0 items-center gap-2.5 px-5", collapsed && "justify-center px-0")}>
           <BrandMark name={settings.businessName} logoUrl={logoUrl} />
-          <span className={cx("truncate font-display font-semibold", collapsed && "sr-only")}>{settings.businessName}</span>
+          <span className={cx("truncate font-display text-lg", collapsed && "sr-only")}>{settings.businessName}</span>
         </div>
         <nav aria-label={t("nav.main")} className="flex flex-1 flex-col gap-1 p-3">
           {NAV.map(({ href, label, icon: Icon }) => (
@@ -83,10 +83,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={cx(
                 SIDE_ITEM,
                 collapsed && "justify-center px-0",
-                isActive(path, href) ? "bg-navy text-white" : "text-ink hover:bg-surface",
+                isActive(path, href) ? "bg-brand text-white" : "text-ink hover:bg-fill",
               )}
             >
-              <Icon className="size-5 shrink-0" aria-hidden />
+              <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
               <span className={cx("truncate", collapsed && "sr-only")}>{t(label)}</span>
             </Link>
           ))}
@@ -96,18 +96,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             href="/settings"
             title={collapsed ? t("nav.settings") : undefined}
             aria-current={isActive(path, "/settings") ? "page" : undefined}
-            className={cx(SIDE_ITEM, collapsed && "justify-center px-0", isActive(path, "/settings") ? "bg-navy text-white" : "hover:bg-surface")}
+            className={cx(SIDE_ITEM, collapsed && "justify-center px-0", isActive(path, "/settings") ? "bg-brand text-white" : "hover:bg-fill")}
           >
-            <Settings className="size-5 shrink-0" aria-hidden />
+            <Settings className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
             <span className={cx("truncate", collapsed && "sr-only")}>{t("nav.settings")}</span>
           </Link>
           <button
             type="button"
             onClick={restartDemo}
             title={collapsed ? t("demo.reset") : undefined}
-            className={cx(SIDE_ITEM, "text-start text-muted hover:bg-surface", collapsed && "justify-center px-0")}
+            className={cx(SIDE_ITEM, "text-start text-muted hover:bg-fill hover:text-ink", collapsed && "justify-center px-0")}
           >
-            <RotateCcw className="size-5 shrink-0" aria-hidden />
+            <RotateCcw className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
             <span className={cx("truncate", collapsed && "sr-only")}>{t("demo.reset")}</span>
           </button>
           <button
@@ -115,49 +115,64 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setCollapsed(!collapsed)}
             aria-expanded={!collapsed}
             title={collapsed ? t("nav.expand") : undefined}
-            className={cx(SIDE_ITEM, "text-start text-muted hover:bg-surface", collapsed && "justify-center px-0")}
+            className={cx(SIDE_ITEM, "text-start text-muted hover:bg-fill hover:text-ink", collapsed && "justify-center px-0")}
           >
-            {collapsed ? <PanelLeftOpen className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden /> : <PanelLeftClose className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden />}
+            {collapsed ? (
+              <PanelLeftOpen className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+            ) : (
+              <PanelLeftClose className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+            )}
             <span className={cx("truncate", collapsed && "sr-only")}>{collapsed ? t("nav.expand") : t("nav.collapse")}</span>
           </button>
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white px-4 md:hidden">
+      {/* Mobile top bar: sits on the page, no rule under it. */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-page/90 px-4 backdrop-blur md:hidden">
         <span className="flex min-w-0 items-center gap-2.5">
           <BrandMark name={settings.businessName} logoUrl={logoUrl} />
-          <span className="truncate font-display font-semibold">{settings.businessName}</span>
+          <span className="truncate font-display text-lg">{settings.businessName}</span>
         </span>
-        <Link href="/settings" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-lg hover:bg-surface">
-          <Settings className="size-5" />
+        <Link href="/settings" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-full hover:bg-fill">
+          <Settings className="size-5" strokeWidth={1.5} />
         </Link>
       </header>
 
-      <main className={cx("mx-auto w-full min-w-0 flex-1 px-4 pt-6 pb-28 md:px-8 md:pt-8 md:pb-12", wide ? "max-w-[1600px]" : "max-w-6xl")}>
-        <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-white p-3 ps-4 text-sm">
-          <Sparkles className="size-5 shrink-0 text-navy" aria-hidden />
-          <p className="min-w-0 flex-1">{t("demo.banner")}</p>
-          <button type="button" onClick={restartDemo} className="flex min-h-9 items-center gap-2 rounded-lg px-3 font-medium text-navy hover:bg-surface">
-            <RotateCcw className="size-4" aria-hidden /> {t("demo.reset")}
+      <main className={cx("mx-auto w-full min-w-0 flex-1 px-4 pt-4 pb-32 md:px-8 md:pt-8 md:pb-12", wide ? "max-w-[1600px]" : "max-w-[1120px]")}>
+        <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line bg-white/60 py-2 ps-4 pe-2 text-sm md:rounded-full">
+          <Sparkles className="size-4 shrink-0 text-ink" strokeWidth={1.5} aria-hidden />
+          <p className="min-w-0 flex-1 text-ink-soft">{t("demo.banner")}</p>
+          <button type="button" onClick={restartDemo} className="flex min-h-11 items-center gap-2 rounded-full px-3 font-medium text-ink hover:bg-fill">
+            <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden /> {t("demo.reset")}
           </button>
         </div>
-        {children}
+        {/* A new screen eases in (S7.4). Keyed by path so each page gets its own entrance. */}
+        <div key={path} className="animate-fade">
+          {children}
+        </div>
       </main>
 
-      {/* Mobile bottom tabs: thumb-reachable */}
-      <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        {NAV.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={isActive(path, href) ? "page" : undefined}
-            className={cx("flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", isActive(path, href) ? "text-navy" : "text-muted")}
-          >
-            <Icon className={cx("size-5", isActive(path, href) && "stroke-[2.5]")} aria-hidden />
-            {t(label)}
-          </Link>
-        ))}
+      {/* Mobile tabs: a white pill floating above the safe area, thumb-reachable. */}
+      <nav
+        aria-label={t("nav.main")}
+        className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-6 rounded-full bg-white px-1 shadow-bar md:hidden"
+      >
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const on = isActive(path, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={on ? "page" : undefined}
+              className={cx("flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-xs font-medium", on ? "text-ink" : "text-muted")}
+            >
+              <span className={cx("grid h-7 w-11 place-items-center rounded-full transition-colors", on && "bg-brand text-white")}>
+                <Icon className="size-5" strokeWidth={1.5} aria-hidden />
+              </span>
+              <span className="max-w-full truncate">{t(label)}</span>
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

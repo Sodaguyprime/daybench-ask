@@ -87,7 +87,7 @@ export default function CustomersPage() {
               </thead>
               <tbody className="divide-y divide-line">
                 {rows.map(({ c, jobs, paid, owes }) => (
-                  <tr key={c.id} onClick={() => setViewId(c.id)} className="cursor-pointer hover:bg-surface">
+                  <tr key={c.id} onClick={() => setViewId(c.id)} className="cursor-pointer hover:bg-fill">
                     <td className="px-5 py-3">
                       <button type="button" className="text-start font-medium">
                         {c.name}
