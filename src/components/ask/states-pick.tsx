@@ -16,7 +16,7 @@ export const Choice = defineComponent({
       <button
         type="button"
         onClick={() => trigger(props.question, undefined, { type: "ask", params: { question: props.question } })}
-        className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-start hover:border-navy-300 hover:bg-surface"
+        className="press flex min-h-16 w-full items-center gap-3 rounded-control bg-white px-4 py-3 text-start shadow-soft hover:bg-page"
       >
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{props.title}</span>

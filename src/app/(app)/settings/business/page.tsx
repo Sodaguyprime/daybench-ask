@@ -21,7 +21,7 @@ export default function BusinessProfilePage() {
 
   return (
     <>
-      <Link href="/settings" className="mb-2 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
+      <Link href="/settings" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden /> {t("nav.settings")}
       </Link>
       <PageHeader title={t("st.business")} subtitle={t("bp.subtitle")} />
@@ -32,7 +32,7 @@ export default function BusinessProfilePage() {
           <div className="flex flex-col gap-5 p-5">
             <div className="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3">
               <BrandMark name={name || s.businessName} logoUrl={store.fileUrl(s.logoPath)} />
-              <span className="truncate font-display font-semibold">{name || s.businessName}</span>
+              <span className="truncate font-medium">{name || s.businessName}</span>
             </div>
 
             <form
@@ -59,7 +59,7 @@ export default function BusinessProfilePage() {
             <div className="flex flex-col gap-2 border-t border-line pt-5">
               <p className="text-sm font-medium">{t("bp.logo")}</p>
               <div className="flex flex-wrap gap-2">
-                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface focus-within:ring-2 focus-within:ring-navy-100">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium hover:bg-fill focus-within:ring-2 focus-within:ring-navy-100">
                   <ImageUp className="size-4" aria-hidden /> {t(s.logoPath ? "bp.changeLogo" : "bp.uploadLogo")}
                   <input
                     type="file"

@@ -15,7 +15,7 @@ export function BookingRow({ id, onOpen, showDate, ownHistory }: { id: string; o
   const s = store.service(b.serviceId);
   return (
     <li>
-      <button type="button" onClick={() => onOpen(b.id)} className="flex w-full items-center gap-4 px-5 py-3.5 text-start hover:bg-surface">
+      <button type="button" onClick={() => onOpen(b.id)} className="flex w-full items-center gap-4 px-5 py-3.5 text-start hover:bg-fill">
         <div className="num w-24 shrink-0 text-sm">
           {showDate && <p className="font-medium">{f.date(b.date)}</p>}
           <p className={showDate ? "text-muted" : "font-medium"}>{f.time(b.startHour)}</p>

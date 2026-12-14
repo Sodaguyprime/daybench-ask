@@ -23,10 +23,10 @@ export function ExpiryAlert() {
   return (
     <Card className="mb-3 border-ink">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <h2 className="flex items-center gap-2 font-display text-base font-semibold">
+        <h2 className="flex items-center gap-2 text-base font-medium">
           <TriangleAlert className="size-5" aria-hidden /> {t("home.docs", { n: flagged.length })}
         </h2>
-        <Link href="/team" className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-navy hover:bg-surface">
+        <Link href="/team" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-navy hover:bg-fill">
           {t("home.openTeam")} <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
         </Link>
       </div>

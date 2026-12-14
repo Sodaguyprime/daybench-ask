@@ -1,41 +1,184 @@
 @import "tailwindcss";
 
 /*
-  Design tokens. Three colours only: white, black, navy.
-  Greys are tints of black; light navies are tints of navy.
-  "Navy" is the brand colour: the store overrides --navy from Settings,
-  and every shade below is mixed from it.
+  Design tokens from docs/spec/BRAND.md (Craft anchor, Daybridge easing).
+  Every value here has its source in BRAND.md: add it there first.
+
+  --brand comes from Settings (the store sets it); default is ink. It only
+  recolours the primary button and the active nav item.
 */
 :root {
-  --white: #ffffff;
-  --black: #0a0a0a;
-  --navy: #13285c;
-  --navy-hover: color-mix(in srgb, var(--navy) 72%, black);
-  --navy-50: color-mix(in srgb, var(--navy) 7%, white);
-  --navy-100: color-mix(in srgb, var(--navy) 14%, white);
-  --navy-300: color-mix(in srgb, var(--navy) 43%, white);
+  --page: #fcf9f7;
+  --surface: #ffffff;
+  --ink: #030302;
+  --ink-soft: #41403f;
+  --muted: #5a5958;
+  --line: rgb(0 0 0 / 0.1);
+  --line-strong: rgb(0 0 0 / 0.12);
+  --fill: rgb(0 0 0 / 0.06);
+
+  --brand: var(--ink);
+  --brand-hover: color-mix(in srgb, var(--brand) 82%, white);
+  --brand-50: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  --brand-100: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  --brand-300: color-mix(in srgb, var(--brand) 35%, var(--surface));
+
+  /* Area pastels: panel, inner tint, ring. Ink text only on these. */
+  --sched: #afc3f3;
+  --sched-tint: color-mix(in srgb, #afc3f3 20%, #fff);
+  --sched-deep: #3d5793;
+  --money: #9bd8a9;
+  --money-tint: #f3fbf5;
+  --money-deep: #a5d4b3;
+  --cust: #ffdbc5;
+  --cust-tint: #fff3e7;
+  --cust-deep: #e3c2af;
+  --docs: #fde99b;
+  --docs-tint: #fefdd2;
+  --docs-deep: #d6d5b1;
+  --alert: #f5e2f2;
+  --alert-tint: #f5e2f2;
+  --alert-deep: #fe7b76;
 }
 
 @theme inline {
-  --color-white: var(--white);
-  --color-ink: var(--black);
-  --color-navy: var(--navy);
-  --color-navy-hover: var(--navy-hover);
-  --color-navy-50: var(--navy-50);
-  --color-navy-100: var(--navy-100);
-  --color-navy-300: var(--navy-300);
-  --color-muted: #5c5f66;
-  --color-line: #e4e6eb;
-  --color-surface: #f7f8fa;
+  --color-white: var(--surface);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  /* Neutral fill: hover on white, tags, segmented controls. */
+  --color-fill: var(--fill);
+  /* `surface` in class names is the soft fill under cards and on hover: the page tone. */
+  --color-surface: var(--page);
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-jakarta);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-300: var(--brand-300);
+  /* Legacy names from Daybench: `navy-*` is the brand colour. New code uses `brand-*`. */
+  --color-navy: var(--brand);
+  --color-navy-hover: var(--brand-hover);
+  --color-navy-50: var(--brand-50);
+  --color-navy-100: var(--brand-100);
+  --color-navy-300: var(--brand-300);
+
+  --color-sched: var(--sched);
+  --color-sched-tint: var(--sched-tint);
+  --color-sched-deep: var(--sched-deep);
+  --color-money: var(--money);
+  --color-money-tint: var(--money-tint);
+  --color-money-deep: var(--money-deep);
+  --color-cust: var(--cust);
+  --color-cust-tint: var(--cust-tint);
+  --color-cust-deep: var(--cust-deep);
+  --color-docs: var(--docs);
+  --color-docs-tint: var(--docs-tint);
+  --color-docs-deep: var(--docs-deep);
+  --color-alert: var(--alert);
+  --color-alert-tint: var(--alert-tint);
+  --color-alert-deep: var(--alert-deep);
+
+  --font-sans: var(--font-hanken);
+  --font-display: var(--font-newsreader);
+}
+
+@theme {
+  /* Radii: named tokens, and Tailwind's scale remapped so existing classes follow. */
+  --radius-panel: 32px;
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --radius-block: 8px;
+  --radius-tag: 4px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 24px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+
+  --shadow-soft: 0 3px 10px rgb(0 0 0 / 0.08), 0 20px 40px rgb(0 0 0 / 0.05);
+  --shadow-bar: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-pop: 0 12px 12px 2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 12px 12px 2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+  --shadow-xl: 0 12px 12px 2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-house: cubic-bezier(0.2, 0.7, 0.64, 1.1);
+
+  /* Motion (S7.4): 150ms press, 250ms panel, 350ms answer screen (BRAND.md, Motion). */
+  --animate-rise: rise 350ms var(--ease-out) both;
+  --animate-enter: rise-small 250ms var(--ease-out) both;
+  --animate-fade: fade 250ms var(--ease-out) both;
+  --animate-sheet: sheet 250ms var(--ease-out) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes rise-small {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+  }
+}
+
+/* Press feedback on anything tappable that opts in: a small squeeze with Daybridge's house curve. */
+@utility press {
+  transition-property: transform, background-color, color, filter, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-house);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Streaming reveal: each block of an answer rises in as the model writes it. */
+.answer-stack > *,
+.answer-stack > .grid > * {
+  animation: var(--animate-enter);
 }
 
 body {
-  background: var(--white);
-  color: var(--black);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/*
+  The serif is for display, title and accent only, always at 400 (BRAND.md, Type).
+  Unlayered, so it beats the bold/semibold utilities older components still carry.
+*/
+.font-display {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Money and counts stay in Hanken, even inside a display-styled line. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.num.font-display {
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-weight: 600;
 }
 
 /* Arabic: one font for body and headings (unlayered, so it beats utilities). */
@@ -45,21 +188,34 @@ body {
   font-family: var(--font-arabic), system-ui, sans-serif;
   letter-spacing: 0;
 }
+[lang="ar"] .font-display {
+  font-weight: 500;
+}
 
-/* Money and times line up in columns. */
-.num {
-  font-variant-numeric: tabular-nums;
+/* Cards on an area panel drop their float shadow (BRAND.md: cards on a pastel use neither). */
+.on-panel .shadow-soft {
+  box-shadow: none;
 }
 
 /* Visible keyboard focus everywhere, never removed. */
 :focus-visible {
-  outline: 2px solid var(--navy);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
+/*
+  Reduced motion: movement becomes a 150ms fade. Colour and shadow changes stay,
+  because they are state feedback (audit P2: no global kill).
+*/
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
+  .animate-rise,
+  .animate-enter,
+  .animate-sheet,
+  .answer-stack > *,
+  .answer-stack > .grid > * {
+    animation: fade 150ms ease both;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
   }
 }

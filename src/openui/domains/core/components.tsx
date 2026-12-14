@@ -108,7 +108,7 @@ export const FollowUpChips = defineComponent({
             key={q}
             type="button"
             onClick={() => trigger(q, undefined, { type: "ask", params: { question: q } })}
-            className="min-h-11 rounded-full border border-line bg-white px-4 text-sm font-medium hover:bg-surface"
+            className="press min-h-11 rounded-full bg-white px-4 text-sm font-medium shadow-soft hover:bg-page"
           >
             {q}
           </button>
@@ -135,7 +135,7 @@ export const Stack = defineComponent({
   name: "Stack",
   description: "Vertical layout. The root of every screen.",
   props: z.object({ children: z.array(z.union([leaf, Grid.ref])) }),
-  component: ({ props, renderNode }) => <div className="flex flex-col gap-5">{renderNode(props.children)}</div>,
+  component: ({ props, renderNode }) => <div className="answer-stack flex flex-col gap-5">{renderNode(props.children)}</div>,
 });
 
 export const CORE_COMPONENTS = [Stack, Grid, ...LEAVES];

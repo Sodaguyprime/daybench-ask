@@ -32,7 +32,7 @@ export function ErrorState({
   const { t } = useFmt();
   const copy = COPY[kind];
   return (
-    <div role="alert" className="flex flex-col items-start gap-4 rounded-xl border border-line bg-white p-5">
+    <div role="alert" className="flex animate-enter flex-col items-start gap-4 rounded-card bg-white p-5 shadow-soft sm:p-6">
       <div>
         <p className="font-medium">{t(copy.title)}</p>
         <p className="mt-1 text-sm text-muted">{t(copy.text)}</p>

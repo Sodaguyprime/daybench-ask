@@ -1,21 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Hanken_Grotesk, IBM_Plex_Sans_Arabic, Newsreader } from "next/font/google";
 import { APP_NAME } from "@/lib/brand";
 import "./globals.css";
 
-// Font 1: Inter for all body text, tables and numbers.
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-// Font 2: Plus Jakarta Sans for headings only.
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// The three fonts from docs/spec/BRAND.md.
+// Font 1: Hanken Grotesk for body, UI and numbers.
+const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"], weight: ["400", "500", "600"] });
+// Font 2: Newsreader for display, titles and the italic accent word.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["400"],
+  style: ["normal", "italic"],
 });
 // Font 3: IBM Plex Sans Arabic, used for everything when the language is Arabic.
 const arabic = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -31,14 +33,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#fcf9f7",
   // Lets the bottom tab bar sit above the iPhone home indicator.
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${arabic.variable} h-full antialiased`}>
+    <html lang="en" className={`${hanken.variable} ${newsreader.variable} ${arabic.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
       </body>

@@ -36,7 +36,7 @@ export default function SettingsPage() {
       <Link href="/settings/business" className="mb-6 flex items-center gap-4 rounded-xl border border-line bg-white p-5 hover:border-navy-300">
         <BrandMark name={s.businessName} logoUrl={store.fileUrl(s.logoPath)} />
         <div className="min-w-0 flex-1">
-          <p className="font-display font-semibold">{t("st.business")}</p>
+          <p className="font-medium">{t("st.business")}</p>
           <p className="truncate text-sm text-muted">{t("st.businessHint")}</p>
         </div>
         <ChevronRight className="size-5 shrink-0 text-muted rtl:rotate-180" aria-hidden />
@@ -48,7 +48,7 @@ export default function SettingsPage() {
             <CardHeader
               title={t("st.services")}
               action={
-                <Button variant="secondary" className="min-h-9" onClick={() => setSvc(null)}>
+                <Button variant="secondary" className="min-h-11" onClick={() => setSvc(null)}>
                   <Plus className="size-4" aria-hidden /> {t("st.addBtn")}
                 </Button>
               }
@@ -78,7 +78,7 @@ export default function SettingsPage() {
                         </IconButton>
                       </>
                     ) : (
-                      <Button variant="ghost" className="min-h-9 px-2 text-navy" onClick={() => store.updateService(x.id, { active: true })}>
+                      <Button variant="ghost" className="min-h-11 px-2 text-navy" onClick={() => store.updateService(x.id, { active: true })}>
                         <RotateCcw className="size-4" aria-hidden /> {t("st.restore")}
                       </Button>
                     )}
@@ -102,7 +102,7 @@ export default function SettingsPage() {
                       onClick={() => store.updateSettings({ workingDays: s.workingDays.map((v, j) => (j === i ? !v : v)) })}
                       className={cx(
                         "min-h-11 min-w-14 rounded-lg border px-2 text-sm font-medium",
-                        on ? "border-navy bg-navy text-white" : "border-line bg-white text-muted hover:bg-surface",
+                        on ? "border-navy bg-navy text-white" : "border-line bg-white text-muted hover:bg-fill",
                       )}
                     >
                       {dayName(i)}
@@ -253,7 +253,7 @@ export default function SettingsPage() {
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink">
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-fill hover:text-ink">
       {children}
     </button>
   );

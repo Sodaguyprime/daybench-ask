@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Camera, FileText, Pencil, Phone, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { staffTone } from "@/lib/color";
 import { useStore } from "@/lib/store";
 import { useFmt } from "@/lib/use-fmt";
 import { initials, today } from "@/lib/format";
@@ -10,13 +11,15 @@ import type { DocType, Employee, EmployeeDocument } from "@/lib/types";
 import { Button, Card, CardHeader, ConfirmDialog, DocBadge, Empty, Field, Input, Modal, PageHeader, Select, cx } from "@/components/ui";
 
 function Avatar({ e, size = "md" }: { e: Employee; size?: "md" | "lg" }) {
-  const photoUrl = useStore().fileUrl(e.photoPath);
+  const store = useStore();
+  const photoUrl = store.fileUrl(e.photoPath);
+  const employees = store.employees;
   const cls = size === "lg" ? "size-20 text-2xl" : "size-12 text-base";
   if (photoUrl)
     // eslint-disable-next-line @next/next/no-img-element -- signed Storage URLs expire; next/image would cache them
     return <img src={photoUrl} alt="" className={cx("shrink-0 rounded-full object-cover", cls)} />;
   return (
-    <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full bg-navy-50 font-display font-semibold text-navy", cls)}>
+    <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full font-semibold text-ink", staffTone(e.id, employees).fill, cls)}>
       {initials(e.name)}
     </span>
   );
@@ -51,7 +54,7 @@ export default function TeamPage() {
         <Card className="mb-6 border-ink">
           <div className="flex items-center gap-2 border-b border-line px-5 py-3">
             <TriangleAlert className="size-5" aria-hidden />
-            <h2 className="font-display text-base font-semibold">{t("tm.alertTitle")}</h2>
+            <h2 className="text-base font-medium">{t("tm.alertTitle")}</h2>
           </div>
           <ul className="divide-y divide-line">
             {flagged.map((d) => {
@@ -59,7 +62,7 @@ export default function TeamPage() {
               if (!e) return null;
               return (
                 <li key={d.id}>
-                  <button type="button" onClick={() => setViewId(e.id)} className="flex min-h-12 w-full items-center justify-between gap-3 px-5 py-2 text-start text-sm hover:bg-surface">
+                  <button type="button" onClick={() => setViewId(e.id)} className="flex min-h-12 w-full items-center justify-between gap-3 px-5 py-2 text-start text-sm hover:bg-fill">
                     <span>{t("tm.alertLine", { name: e.name, doc: t(`doc.${d.type}`), when: f.expiryWhen(d.expiry, now) })}</span>
                     <DocBadge status={docStatus(d.expiry, now, warn)} />
                   </button>
@@ -146,7 +149,7 @@ function EmployeeDetail({ e, docs, now, onRemoved }: { e: Employee; docs: Employ
         <Button variant="secondary" onClick={() => setEditingPerson(true)}>
           <Pencil className="size-4" aria-hidden /> {t("common.edit")}
         </Button>
-        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium focus-within:ring-2 focus-within:ring-navy-100 hover:bg-surface">
+        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium focus-within:ring-2 focus-within:ring-navy-100 hover:bg-fill">
           <Camera className="size-4" aria-hidden /> {t(e.photoPath ? "tm.changePhoto" : "tm.addPhoto")}
           <input
             type="file"
@@ -170,7 +173,7 @@ function EmployeeDetail({ e, docs, now, onRemoved }: { e: Employee; docs: Employ
           title={t("tm.docs")}
           action={
             editing === null && (
-              <Button variant="secondary" className="min-h-9" onClick={() => setEditing("new")}>
+              <Button variant="secondary" className="min-h-11" onClick={() => setEditing("new")}>
                 <Plus className="size-4" aria-hidden /> {t("tm.addDoc")}
               </Button>
             )
@@ -202,14 +205,14 @@ function EmployeeDetail({ e, docs, now, onRemoved }: { e: Employee; docs: Employ
                 </p>
                 <div className="-ms-2 flex flex-wrap gap-1">
                   {d.filePath && (
-                    <Button variant="ghost" className="min-h-9 px-2 text-navy" onClick={() => store.openFile(d.filePath!)}>
+                    <Button variant="ghost" className="min-h-11 px-2 text-navy" onClick={() => store.openFile(d.filePath!)}>
                       <FileText className="size-4" aria-hidden /> {t("tm.viewFile")}
                     </Button>
                   )}
-                  <Button variant="ghost" className="min-h-9 px-2" onClick={() => setEditing(d.id)}>
+                  <Button variant="ghost" className="min-h-11 px-2" onClick={() => setEditing(d.id)}>
                     <Pencil className="size-4" aria-hidden /> {t("common.edit")}
                   </Button>
-                  <Button variant="ghost" className="min-h-9 px-2 text-muted" onClick={() => setRemoving(d)}>
+                  <Button variant="ghost" className="min-h-11 px-2 text-muted" onClick={() => setRemoving(d)}>
                     <Trash2 className="size-4" aria-hidden /> {t("common.remove")}
                   </Button>
                 </div>

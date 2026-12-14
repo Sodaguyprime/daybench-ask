@@ -59,7 +59,7 @@ export default function MoneyPage() {
         <Button variant="secondary" className="px-3" aria-label={t("common.prevMonth")} onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft className="size-4 rtl:rotate-180" />
         </Button>
-        <p className="min-w-40 text-center font-display font-semibold">{f.month(month)}</p>
+        <p className="min-w-40 text-center font-medium">{f.month(month)}</p>
         <Button variant="secondary" className="px-3" aria-label={t("common.nextMonth")} onClick={() => setMonth(addMonths(month, 1))} disabled={month >= current}>
           <ChevronRight className="size-4 rtl:rotate-180" />
         </Button>
@@ -184,7 +184,7 @@ export default function MoneyPage() {
                       onClick={() => setRemoving(e)}
                       aria-label={t("mo.removeExpense")}
                       title={t("mo.removeExpense")}
-                      className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
+                      className="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-fill hover:text-ink"
                     >
                       <X className="size-4" aria-hidden />
                     </button>

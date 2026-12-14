@@ -38,14 +38,14 @@ export function IncomeChart({ data, period }: { data: Point[]; period: Period })
               <stop offset="100%" stopColor={NAVY} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#e4e6eb" />
+          <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis
             dataKey="key"
             reversed={rtl}
             tickFormatter={tick}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#5c5f66", fontSize: 12 }}
+            tick={{ fill: "var(--muted)", fontSize: 12 }}
             interval={period === "month" ? 4 : 0}
             dy={6}
           />
@@ -54,7 +54,7 @@ export function IncomeChart({ data, period }: { data: Point[]; period: Period })
             tickFormatter={(v: number) => new Intl.NumberFormat(f.locale, { notation: "compact" }).format(v / 1000)}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#5c5f66", fontSize: 12 }}
+            tick={{ fill: "var(--muted)", fontSize: 12 }}
             width={40}
           />
           <Tooltip
@@ -63,7 +63,7 @@ export function IncomeChart({ data, period }: { data: Point[]; period: Period })
               const p = payload?.[0]?.payload as Point | undefined;
               if (!active || !p || p.value === null) return null;
               return (
-                <div className="rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-lg">
+                <div className="rounded-control bg-white px-3 py-2 text-sm shadow-pop">
                   <p className="text-muted">{label(p.key)}</p>
                   <Money value={p.value} className="mt-0.5 font-semibold" />
                 </div>
@@ -78,7 +78,7 @@ export function IncomeChart({ data, period }: { data: Point[]; period: Period })
             fill="url(#incomeFill)"
             connectNulls={false}
             dot={false}
-            activeDot={{ r: 5, fill: NAVY, stroke: "#fff", strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: NAVY, stroke: "var(--surface)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </AreaChart>

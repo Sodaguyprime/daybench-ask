@@ -110,7 +110,7 @@ export default function BookingsPage() {
                   const owes = store.owedFor(b);
                   const overdue = b.status === "scheduled" && b.date < now;
                   return (
-                    <tr key={b.id} onClick={() => setOpenId(b.id)} className="cursor-pointer hover:bg-surface">
+                    <tr key={b.id} onClick={() => setOpenId(b.id)} className="cursor-pointer hover:bg-fill">
                       <td className="num px-5 py-3 whitespace-nowrap">
                         <button type="button" className="text-start font-medium">
                           {f.date(b.date)}
@@ -147,7 +147,7 @@ export default function BookingsPage() {
             {rows.length > shown && (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-muted">
                 <span>{t("bk.showing", { shown, n: rows.length })}</span>
-                <Button variant="secondary" className="min-h-9" onClick={() => setShown(shown + PAGE)}>
+                <Button variant="secondary" className="min-h-11" onClick={() => setShown(shown + PAGE)}>
                   {t("bk.showMore")}
                 </Button>
               </div>

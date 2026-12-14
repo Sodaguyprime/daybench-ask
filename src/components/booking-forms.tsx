@@ -30,8 +30,8 @@ export function EmployeePicker({ value, onChange, labelId }: { value: string[]; 
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((x) => x !== e.id) : [...value, e.id])}
             className={cx(
-              "min-h-10 rounded-full border px-3.5 text-sm font-medium",
-              on ? "border-navy bg-navy text-white" : "border-line bg-white hover:bg-surface",
+              "min-h-11 rounded-full border px-3.5 text-sm font-medium",
+              on ? "border-navy bg-navy text-white" : "border-line bg-white hover:bg-fill",
             )}
           >
             {e.name}
@@ -374,7 +374,7 @@ function BookingDetailBody({ b, onEdit, onClose }: { b: Booking; onEdit: () => v
               {t("bd.team")}
             </h3>
             {team === null && b.status === "scheduled" && (
-              <Button variant="ghost" className="min-h-9 px-2 text-navy" onClick={() => setTeam(b.employeeIds.filter((id) => store.employee(id)))}>
+              <Button variant="ghost" className="min-h-11 px-2 text-navy" onClick={() => setTeam(b.employeeIds.filter((id) => store.employee(id)))}>
                 {t("bd.changeTeam")}
               </Button>
             )}
@@ -391,7 +391,7 @@ function BookingDetailBody({ b, onEdit, onClose }: { b: Booking; onEdit: () => v
               )}
               <div className="flex gap-2">
                 <Button
-                  className="min-h-9"
+                  className="min-h-11"
                   disabled={!!teamClash || team.length === 0}
                   onClick={() => {
                     store.setBookingEmployees(b.id, team);
@@ -400,7 +400,7 @@ function BookingDetailBody({ b, onEdit, onClose }: { b: Booking; onEdit: () => v
                 >
                   {t("bd.saveTeam")}
                 </Button>
-                <Button variant="secondary" className="min-h-9" onClick={() => setTeam(null)}>
+                <Button variant="secondary" className="min-h-11" onClick={() => setTeam(null)}>
                   {t("common.cancel")}
                 </Button>
               </div>
@@ -447,7 +447,7 @@ function BookingDetailBody({ b, onEdit, onClose }: { b: Booking; onEdit: () => v
                   onClick={() => setAsk({ payment: p.id })}
                   aria-label={t("bd.removePayment")}
                   title={t("bd.removePayment")}
-                  className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
+                  className="grid size-11 place-items-center rounded-lg text-muted hover:bg-fill hover:text-ink"
                 >
                   <X className="size-4" aria-hidden />
                 </button>

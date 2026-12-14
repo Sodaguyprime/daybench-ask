@@ -6,7 +6,7 @@ import { useFmt } from "@/lib/use-fmt";
 import type { Customer } from "@/lib/types";
 import { cx } from "./ui";
 
-const pill = "inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-sm font-medium hover:bg-surface";
+const pill = "inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-sm font-medium hover:bg-fill";
 
 /** Call, WhatsApp and directions for a customer, plus their standing notes. */
 export function ContactLinks({ customer: c, message, className }: { customer: Customer; message?: string; className?: string }) {
