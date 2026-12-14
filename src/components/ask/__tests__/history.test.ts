@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { back, canBack, canForward, current, emptyHistory, forward, HISTORY_MAX, push, setText } from "../history";
+import { back, canBack, canForward, current, emptyHistory, forward, HISTORY_MAX, push, setText, TURN_MAX_CHARS, turnsFor } from "../history";
 
 const a = (q: string) => ({ question: q, text: `root = Text("${q}")` });
 
@@ -48,5 +48,28 @@ describe("answer history", () => {
     expect(current(s)?.text).toBe("root = Stack([])");
     expect(s.entries[0]).toBe(h.entries[0]);
     expect(setText(emptyHistory(), "x")).toEqual(emptyHistory());
+  });
+});
+
+describe("turnsFor (follow-up context)", () => {
+  it("is empty on the ask home: a question asked there starts a new conversation", () => {
+    let h = push(emptyHistory(), a("q1"));
+    h = { ...h, index: -1 };
+    expect(turnsFor(h)).toEqual([]);
+  });
+
+  it("gives the answers up to the one on screen, oldest first, at most 3", () => {
+    let h = emptyHistory();
+    for (const q of ["q1", "q2", "q3", "q4"]) h = push(h, a(q));
+    expect(turnsFor(h).map((t) => t.question)).toEqual(["q2", "q3", "q4"]);
+    expect(turnsFor(back(h)).map((t) => t.question)).toEqual(["q1", "q2", "q3"]);
+  });
+
+  it("skips answers that failed, and trims long ones", () => {
+    let h = push(emptyHistory(), { question: "big", text: "x".repeat(5000) });
+    h = push(h, { question: "failed", text: "" });
+    const turns = turnsFor(h);
+    expect(turns.map((t) => t.question)).toEqual(["big"]);
+    expect(turns[0].answer.length).toBe(TURN_MAX_CHARS);
   });
 });

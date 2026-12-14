@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Home, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home } from "lucide-react";
 import { Renderer } from "@openuidev/react-lang";
 import { library } from "@/openui/library";
 import { useFmt } from "@/lib/use-fmt";
-import { Button } from "../ui";
+import { ErrorState } from "./states-error-view";
 import type { AskState } from "./use-ask";
 
 type OnAction = Parameters<typeof Renderer>[0]["onAction"];
@@ -13,9 +13,9 @@ const NAV_BTN =
   "grid size-11 place-items-center rounded-xl border border-line bg-white text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Back / Forward / Home, then the question as a pill, then the answer streaming in. */
-export function AnswerView({ ask, onAction }: { ask: AskState; onAction: OnAction }) {
+export function AnswerView({ ask, onAction, onAsk }: { ask: AskState; onAction: OnAction; onAsk: (q: string) => void }) {
   const { t } = useFmt();
-  const { answer, streaming, failed } = ask;
+  const { answer, streaming, failed, error } = ask;
   if (!answer) return null;
   const waiting = streaming && !answer.text;
 
@@ -43,14 +43,8 @@ export function AnswerView({ ask, onAction }: { ask: AskState; onAction: OnActio
 
       {waiting && <AnswerSkeleton />}
 
-      {failed ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-white p-5">
-          <p>{t("ask.error")}</p>
-          <Button variant="secondary" onClick={ask.retry}>
-            <RotateCcw className="size-4" aria-hidden />
-            {t("ask.retry")}
-          </Button>
-        </div>
+      {failed && error ? (
+        <ErrorState kind={error.kind} retry={error.retry} onRetry={ask.retry} onAsk={onAsk} />
       ) : (
         answer.text && (
           // A new key per answer so a replayed screen starts fresh.

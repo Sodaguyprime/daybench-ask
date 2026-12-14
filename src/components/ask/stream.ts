@@ -1,9 +1,13 @@
 import { extractOpenUI } from "@/openui/extract";
+import type { Turn } from "./history";
 
-/** The server refused or failed. `status` lets the screen say why (429 = rate limited, from S6). */
+/** The server refused or failed. `status` and the limits' `reason` (S6.1) let the screen say why (S1.3). */
 export class AskError extends Error {
-  constructor(public status: number) {
-    super(`HTTP ${status}`);
+  constructor(
+    public status: number,
+    public reason?: string,
+  ) {
+    super(reason ? `HTTP ${status} (${reason})` : `HTTP ${status}`);
     this.name = "AskError";
   }
 }
@@ -18,12 +22,15 @@ type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 export async function streamAsk({
   question,
   context,
+  turns = [],
   onText,
   signal,
   fetcher = fetch,
 }: {
   question: string;
   context: string;
+  /** Earlier questions and answers in this conversation, oldest first. */
+  turns?: Turn[];
   onText: (text: string) => void;
   signal?: AbortSignal;
   fetcher?: Fetcher;
@@ -31,10 +38,14 @@ export async function streamAsk({
   const res = await fetcher("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, context }),
+    body: JSON.stringify({ question, context, turns }),
     signal,
   });
-  if (!res.ok || !res.body) throw new AskError(res.status);
+  if (!res.ok || !res.body) {
+    const body: unknown = await res.json().catch(() => null);
+    const reason = body && typeof body === "object" && "reason" in body && typeof body.reason === "string" ? body.reason : undefined;
+    throw new AskError(res.status, reason);
+  }
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let raw = "";

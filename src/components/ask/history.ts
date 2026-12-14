@@ -31,3 +31,21 @@ export function setText(h: History, text: string): History {
   entries[h.index] = { ...entries[h.index], text };
   return { ...h, entries };
 }
+
+/** One earlier question and the screen it got, sent with a follow-up so the model knows what "that" means. */
+export type Turn = { question: string; answer: string };
+
+export const TURNS_MAX = 3;
+export const TURN_MAX_CHARS = 1500;
+
+/**
+ * The conversation so far: answers up to the one on screen (a question asked from the
+ * home starts fresh), the last few that got an answer, each trimmed.
+ */
+export function turnsFor(h: History): Turn[] {
+  return h.entries
+    .slice(0, h.index + 1)
+    .filter((e) => e.text)
+    .slice(-TURNS_MAX)
+    .map((e) => ({ question: e.question, answer: e.text.slice(0, TURN_MAX_CHARS) }));
+}

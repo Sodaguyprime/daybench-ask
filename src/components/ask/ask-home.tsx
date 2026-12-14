@@ -59,7 +59,7 @@ export function AskHome() {
       {ask.answer ? (
         <>
           <AskBar onAsk={onAsk} />
-          <AnswerView ask={ask} onAction={onAction} />
+          <AnswerView ask={ask} onAction={onAction} onAsk={onAsk} />
         </>
       ) : (
         <>
