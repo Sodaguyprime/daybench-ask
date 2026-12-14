@@ -1,6 +1,8 @@
 import { z } from "zod/v4";
 import { SYSTEM_PROMPT } from "@/openui/system-prompt.generated";
-import { streamAnswer } from "@/server/gateway";
+import { cachedAnswer } from "@/openui/cache";
+import { replay } from "@/openui/cache/replay";
+import { questionMessage, streamAnswer } from "@/server/gateway";
 import { checkLimits, getCounter, readLimitsConfig, visitorHash } from "@/server/limits";
 
 const VISITOR_COOKIE = "ask_vid";
@@ -24,11 +26,20 @@ const Body = z.object({
     .default([]),
 });
 
-/** Question in, OpenUI Lang out, streamed as plain text. Cached chips come in S6.2. */
+/** Question in, OpenUI Lang out, streamed as plain text. Chips are answered from recordings first (S6.2). */
 export async function POST(request: Request) {
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Bad request" }, { status: 400 });
   const { question, context, turns } = body.data;
+
+  // A chip asked fresh is replayed from its recording (S6.2): free, and it works past every limit.
+  // Mid-conversation the answer depends on the earlier turns, so it goes to the model.
+  const cached = turns.length === 0 ? cachedAnswer(question, context) : null;
+  if (cached !== null) {
+    return new Response(replay(cached, { signal: request.signal }), {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Ask-Source": "cache" },
+    });
+  }
 
   // Limits (S6.1): kill switch, per-visitor limit, daily cap. Fails closed if Redis is down.
   const cookie = visitorCookie(request);
@@ -51,7 +62,7 @@ export async function POST(request: Request) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const text of streamAnswer(SYSTEM_PROMPT, `Context index:\n${context}\n\nQuestion: ${question}`, turns)) {
+        for await (const text of streamAnswer(SYSTEM_PROMPT, questionMessage(context, question), turns)) {
           controller.enqueue(encoder.encode(text));
         }
         controller.close();

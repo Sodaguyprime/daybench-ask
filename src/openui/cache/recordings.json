@@ -1,0 +1,30 @@
+{
+  "recordedOn": "2026-12-14",
+  "model": "google/gemini-3.6-flash-free",
+  "answers": {
+    "ask.chip1": {
+      "en": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, unpaid_jobs, follow_ups])\ntitle = Heading(\"Unpaid jobs requiring collection\")\nunpaid_jobs = UnpaidList()\nfollow_ups = FollowUpChips([\"How did this month go?\", \"Who hasn't booked recently?\", \"What is on the schedule today?\"])\n```\n]]>openui:end",
+      "ar": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, unpaid_list, chips])\ntitle = Heading(\"العملاء الذين لديهم مبالغ غير مدفوعة\")\nunpaid_list = UnpaidList()\nchips = FollowUpChips([\"كم بلغت إيرادات هذا الشهر؟\", \"إرسال تذكير بالدفع للجميع\", \"عرض ملخص أرباح الشهر\"])\n```\n]]>openui:end"
+    },
+    "ask.chip2": {
+      "en": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, week_strip, timeline, followups])\ntitle = Heading(\"Schedule for {{tomorrow:long}}\")\nweek_strip = WeekStrip(\"{{tomorrow}}\")\ntimeline = DayTimeline(\"{{tomorrow}}\")\nfollowups = FollowUpChips([\"Who is free tomorrow afternoon?\", \"What is on today?\", \"Who owes money?\"])\n```\n]]>openui:end",
+      "ar": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, timeline, chips])\ntitle = Heading(\"مواعيد الغد\")\ntimeline = DayTimeline(\"{{tomorrow}}\")\nchips = FollowUpChips([\"من المتاح غداً؟\", \"ما مواعيد اليوم؟\", \"جدول الأسبوع\"])\n```\n]]>openui:end"
+    },
+    "ask.chip3": {
+      "en": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, avail, chips])\ntitle = Heading(\"Staff availability for {{nextThursday:wd}} afternoon\")\navail = StaffAvailability(\"{{nextThursday}}\", 12, 18)\nchips = FollowUpChips([\"Who's free {{nextThursday:wd}} morning?\", \"What's scheduled for {{nextThursday:wd}}?\", \"Check AC technician availability\"])\n```\n]]>openui:end",
+      "ar": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([head, avail, chips])\nhead = Heading(\"الموظفون المتاحون بعد ظهر {{nextThursday:wd}}\")\navail = StaffAvailability(\"{{nextThursday}}\", 12, 18)\nchips = FollowUpChips([\"من المتاح صباح {{nextThursday:wd}}؟\", \"ما هي مواعيد يوم {{nextThursday:wd}}؟\", \"من المتاح الجمعة عصراً؟\"])\n```\n]]>openui:end"
+    },
+    "ask.chip4": {
+      "en": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, summary, chart, chips])\ntitle = Heading(\"Performance for this month\")\nsummary = ProfitSummary(\"{{monthStart}}\", \"{{today}}\")\nchart = IncomeChart(\"month\", \"{{today}}\")\nchips = FollowUpChips([\"How did last month go?\", \"Who owes me money?\", \"Show spending this month\"])\n```\n]]>openui:end",
+      "ar": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, summary, chart, chips])\ntitle = Heading(\"أداء هذا الشهر\")\nsummary = ProfitSummary(\"{{monthStart}}\", \"{{today}}\")\nchart = IncomeChart(\"month\", \"{{today}}\")\nchips = FollowUpChips([\"كيف كان الأداء الشهر الماضي؟\", \"ما هي المصاريف هذا الشهر؟\", \"من هم أكبر العملاء هذا الشهر؟\"])\n```\n]]>openui:end"
+    },
+    "ask.chip5": {
+      "en": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([title, docList, chips])\ntitle = Heading(\"Staff documents requiring attention\")\ndocList = DocumentExpiryList()\nchips = FollowUpChips([\"Tell me about Ravi Patel\", \"Who is free today?\", \"How did this month go?\"])\n```\n]]>openui:end",
+      "ar": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([head, docs, chips])\nhead = Heading(\"الوثائق التي تنتهي صلاحيتها قريباً\")\ndocs = DocumentExpiryList()\nchips = FollowUpChips([\"هل جميع وثائق رافي صالحة؟\", \"ما هي مواعيد انتهاء وثائق سارة؟\", \"إرسال تذكير للجميع\"])\n```\n]]>openui:end"
+    },
+    "ask.chip6": {
+      "en": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([head, summary, customerList, chips])\nhead = Heading(\"Customers without recent bookings\")\nsummary = Text(\"Here are the customers who have not booked a service in over two months and have no upcoming jobs scheduled.\")\ncustomerList = CustomerList(\"lapsed\", 60)\nchips = FollowUpChips([\"How did this month go?\", \"Who owes me money?\", \"Show lapsed customers from last 30 days\"])\n```\n]]>openui:end",
+      "ar": "]]>openui:content?thesys=true\n```openui-lang\nroot = Stack([head, summary, customers, chips])\nhead = Heading(\"العملاء الذين لم يحجزوا منذ شهرين أو أكثر\")\nsummary = Text(\"قائمة بالعملاء الذين كانت آخر زيارة لهم منذ أكثر من 60 يوماً وليس لديهم أي حجوزات قادمة.\")\ncustomers = CustomerList(\"lapsed\", 60)\nchips = FollowUpChips([\"كيف كان أداء هذا الشهر؟\", \"من عليه مبالغ غير مدفوعة؟\", \"عرض قائمة العملاء الأكثر إنفاقاً\"])\n```\n]]>openui:end"
+    }
+  }
+}

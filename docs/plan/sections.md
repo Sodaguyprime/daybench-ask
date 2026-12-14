@@ -89,7 +89,7 @@ S2 is the biggest. If one person takes S2, the other can take S3 and S5 or S4 an
 - Upstash setup, the per-visitor limit, the daily cap and `ASK_LIVE`, with tests on a fake clock and a fake Redis.
 
 ### S6.2 · Cached chip answers
-**Needs:** S1.1 and **all of S2–S5 merged**, because recordings have to use the final components. **Owns:** `src/openui/cache/`, `.scratch/record-chips.*`.
+**Needs:** S1.1 and **all of S2–S5 merged**, because recordings have to use the final components. **Owns:** `src/openui/cache/`, `scripts/record-chips.ts`.
 - Choose the final chips (6), record each real answer, replay them from `/api/ask` with chunk timing, and add a test that the replay matches the recording.
 - Re-record whenever a component's props change after this.
 

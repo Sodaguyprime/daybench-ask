@@ -32,6 +32,11 @@ export function AskHome() {
     hide();
     void ask.ask(q);
   };
+  // A suggestion chip starts fresh, so it's answered from its recording even past the limits (S6.2).
+  const onChip = (q: string) => {
+    hide();
+    void ask.ask(q, { fresh: true });
+  };
 
   const onAction: OnAction = (event) => {
     if (event.type === "ask") {
@@ -59,14 +64,15 @@ export function AskHome() {
       {ask.answer ? (
         <>
           <AskBar onAsk={onAsk} />
-          <AnswerView ask={ask} onAction={onAction} onAsk={onAsk} />
+          {/* AnswerView's onAsk only feeds the chips on its error card. */}
+          <AnswerView ask={ask} onAction={onAction} onAsk={onChip} />
         </>
       ) : (
         <>
           <div className="flex animate-enter flex-col gap-6 pt-[4vh] text-center md:pt-[10vh]">
             <h1 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] md:text-4xl">{t("ask.title")}</h1>
             <AskBar onAsk={onAsk} big />
-            <SuggestionChips onAsk={onAsk} />
+            <SuggestionChips onAsk={onChip} />
           </div>
           {/* Today's glance sits on the schedule pastel panel, with a flat white card inside (BRAND.md, Area panels). */}
           <section aria-labelledby="today-glance" className="mt-6 animate-rise rounded-panel bg-sched p-4 [animation-delay:80ms] sm:p-8 md:p-10">

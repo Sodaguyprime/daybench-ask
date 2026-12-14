@@ -49,3 +49,13 @@ export function turnsFor(h: History): Turn[] {
     .slice(-TURNS_MAX)
     .map((e) => ({ question: e.question, answer: e.text.slice(0, TURN_MAX_CHARS) }));
 }
+
+/**
+ * The turns a new question sends: the conversation so far; for a retry, the conversation
+ * before the answer it replaces; for a suggestion chip, none, since a chip question stands
+ * alone and is answered from its recording (S6.2).
+ */
+export function turnsToSend(h: History, { replace = false, fresh = false } = {}): Turn[] {
+  if (fresh) return [];
+  return turnsFor(replace ? back(h) : h);
+}
