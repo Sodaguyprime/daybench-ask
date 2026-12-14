@@ -17,7 +17,7 @@ const PRIMARY = "min-h-11 rounded-lg bg-navy px-4 text-sm font-medium text-white
 const SECONDARY = "min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-fill";
 const INPUT = "min-h-11 rounded-lg border border-line bg-white px-3 text-sm";
 
-const STATUS_TEXT: Record<DocStatus, string> = { expired: "Expired", expiring: "Expiring soon", valid: "Valid" };
+const STATUS_TEXT: Record<DocStatus, TKey> = { expired: "dst.expired", expiring: "dst.expiring", valid: "dst.valid" };
 const STATUS_TONE: Record<DocStatus, string> = { expired: "bg-ink text-white", expiring: "bg-navy-50 text-navy", valid: "bg-surface text-ink" };
 
 const docName = (fmt: Fmt, type: string) => fmt.t(`doc.${type}` as TKey);
@@ -27,7 +27,8 @@ function Problem({ text }: { text: string }) {
 }
 
 function StatusTag({ status }: { status: DocStatus }) {
-  return <span className={cx("rounded-full px-3 py-1 text-xs font-medium", STATUS_TONE[status])}>{STATUS_TEXT[status]}</span>;
+  const { t } = useFmt();
+  return <span className={cx("rounded-full px-3 py-1 text-xs font-medium", STATUS_TONE[status])}>{t(STATUS_TEXT[status])}</span>;
 }
 
 /** One document with its expiry, plus Renewed (asks for the new date) and Remind (WhatsApp) when it needs attention. */
@@ -40,10 +41,10 @@ function DocItem({ row, showName }: { row: DocRow; showName: boolean }) {
   const name = docName(fmt, row.doc.type);
   const who = row.employee.name;
   const when = fmt.expiryWhen(row.doc.expiry, today());
-  const text = docReminderText({
+  const text = docReminderText(store.settings.lang, {
     name: who,
     document: name,
-    when: row.days < 0 ? `${-row.days} days ago` : when,
+    when: row.days < 0 ? fmt.t("gen.daysAgo", { n: -row.days }) : when,
     business: store.settings.businessName,
     expired: row.days < 0,
   });
@@ -62,7 +63,7 @@ function DocItem({ row, showName }: { row: DocRow; showName: boolean }) {
           {row.status !== "valid" && !renewing && (
             <>
               <button type="button" className={SECONDARY} onClick={() => setRenewing(true)}>
-                Renewed
+                {fmt.t("gen.renewed")}
               </button>
               {link && (
                 <button
@@ -70,10 +71,10 @@ function DocItem({ row, showName }: { row: DocRow; showName: boolean }) {
                   className={SECONDARY}
                   onClick={() => {
                     window.open(link, "_blank", "noopener");
-                    trigger(`Remind ${who} about their ${name}`, undefined, { type: "sendDocumentReminder", params: { documentId: row.doc.id } });
+                    trigger(fmt.t("gen.remindMsg", { name: who, document: name }), undefined, { type: "sendDocumentReminder", params: { documentId: row.doc.id } });
                   }}
                 >
-                  Remind
+                  {fmt.t("gen.remind")}
                 </button>
               )}
             </>
@@ -85,19 +86,19 @@ function DocItem({ row, showName }: { row: DocRow; showName: boolean }) {
           className="mt-2 flex flex-wrap items-end gap-2 rounded-lg bg-surface p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            trigger(`Renew ${who}'s ${name} until ${fmt.date(expiry, { day: "numeric", month: "short", year: "numeric" })}`, undefined, { type: "markDocumentRenewed", params: { documentId: row.doc.id, expiry } });
+            trigger(fmt.t("gen.renewMsg", { name: who, document: name, date: fmt.date(expiry, { day: "numeric", month: "short", year: "numeric" }) }), undefined, { type: "markDocumentRenewed", params: { documentId: row.doc.id, expiry } });
             setRenewing(false);
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
-            New expiry
+            {fmt.t("gen.newExpiry")}
             <input type="date" className={INPUT} value={expiry} min={addDays(today(), 1)} onChange={(e) => setExpiry(e.target.value)} required />
           </label>
           <button type="submit" className={PRIMARY}>
-            Save
+            {fmt.t("gen.save")}
           </button>
           <button type="button" className={SECONDARY} onClick={() => setRenewing(false)}>
-            Cancel
+            {fmt.t("common.cancel")}
           </button>
         </form>
       )}
@@ -114,17 +115,18 @@ export const DocumentExpiryList = defineComponent({
   props: z.object({ staff: z.array(z.string()).nullish(), includeValid: z.boolean().nullish() }),
   component: function DocumentExpiryListView({ props }) {
     const store = useStore();
+    const fmt = useFmt();
     const g = documentGroups(store, today(), props.staff);
-    if (!g) return <Problem text="Couldn't find those staff." />;
+    if (!g) return <Problem text={fmt.t("gen.badStaff")} />;
     const shown = GROUPS.filter((s) => s !== "valid" || props.includeValid);
-    if (shown.every((s) => g[s].length === 0)) return <p className={cx(CARD, "p-5 text-muted")}>Every document is up to date.</p>;
+    if (shown.every((s) => g[s].length === 0)) return <p className={cx(CARD, "p-5 text-muted")}>{fmt.t("gen.allValid")}</p>;
     const single = (props.staff?.length ?? 0) === 1;
     return (
       <div className="flex flex-col gap-4">
         {shown.map((status) =>
           g[status].length === 0 ? null : (
-            <section key={status} aria-label={STATUS_TEXT[status]}>
-              <p className="mb-2 text-sm font-medium text-muted">{STATUS_TEXT[status]}</p>
+            <section key={status} aria-label={fmt.t(STATUS_TEXT[status])}>
+              <p className="mb-2 text-sm font-medium text-muted">{fmt.t(STATUS_TEXT[status])}</p>
               <ul className={cx(CARD, "divide-y divide-line")}>
                 {g[status].map((row) => (
                   <DocItem key={row.doc.id} row={row} showName={!single} />
@@ -146,7 +148,7 @@ export const StaffCard = defineComponent({
     const store = useStore();
     const fmt = useFmt();
     const s = staffSummary(store, props.staff ?? "", today());
-    if (!s) return <Problem text="Couldn't find that staff member." />;
+    if (!s) return <Problem text={fmt.t("gen.badOneStaff")} />;
     return (
       <article className={cx(CARD, "flex flex-col gap-4 p-4 sm:p-5")}>
         <header className="flex flex-wrap items-start justify-between gap-2">
@@ -158,10 +160,10 @@ export const StaffCard = defineComponent({
           </div>
           {s.worst && <StatusTag status={s.worst} />}
         </header>
-        <section aria-label="Documents">
-          <p className="mb-2 text-sm font-medium text-muted">Documents</p>
+        <section aria-label={fmt.t("gen.documents")}>
+          <p className="mb-2 text-sm font-medium text-muted">{fmt.t("gen.documents")}</p>
           {s.documents.length === 0 ? (
-            <p className="text-sm text-muted">No documents yet.</p>
+            <p className="text-sm text-muted">{fmt.t("gen.noDocs")}</p>
           ) : (
             <ul className="divide-y divide-line rounded-lg border border-line">
               {s.documents.map((row) => (
@@ -170,10 +172,10 @@ export const StaffCard = defineComponent({
             </ul>
           )}
         </section>
-        <section aria-label="This week's jobs">
-          <p className="mb-2 text-sm font-medium text-muted">This week</p>
+        <section aria-label={fmt.t("gen.weekJobsLabel")}>
+          <p className="mb-2 text-sm font-medium text-muted">{fmt.t("gen.thisWeek")}</p>
           {s.weekJobs.length === 0 ? (
-            <p className="text-sm text-muted">No jobs this week.</p>
+            <p className="text-sm text-muted">{fmt.t("gen.noJobsWeek")}</p>
           ) : (
             <ul className="flex flex-col gap-1 text-sm">
               {s.weekJobs.map((b) => (

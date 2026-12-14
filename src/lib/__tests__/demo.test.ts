@@ -32,6 +32,13 @@ describe("demo saved in the browser", () => {
     expect(loadDemo(storage, TODAY)).toEqual(demoData(TODAY));
   });
 
+  it("shows a copy saved in Arabic with the sample's text in Arabic", () => {
+    const storage = memoryStorage();
+    const d = demoData(TODAY);
+    saveDemo(storage, { ...d, settings: { ...d.settings, lang: "ar" } });
+    expect(loadDemo(storage, TODAY).employees[3].name).toBe("رافي باتيل");
+  });
+
   it("falls back to the sample business when the saved copy is unreadable", () => {
     const storage = memoryStorage();
     storage.setItem("daybench-ask-demo-v1", "{not json");

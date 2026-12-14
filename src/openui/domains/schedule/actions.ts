@@ -1,7 +1,8 @@
 import { z } from "zod/v4";
 import { findClash } from "@/lib/scheduling";
 import type { ActionContext } from "../../define";
-import { defineHandler } from "../../define";
+import { defineHandler, fail } from "../../define";
+import { translate } from "@/lib/i18n";
 import { isIsoDate } from "../core/queries";
 import { closedReason } from "./queries";
 
@@ -15,17 +16,18 @@ function slotProblem(
   slot: { date: string; startHour: number; hours: number; employeeIds: string[] },
   ignoreId?: string,
 ): string | null {
-  if (slot.date < today) return "That day has already passed";
+  const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string>) => translate(store.settings.lang, key, vars);
+  if (slot.date < today) return t("err.pastDay");
   const closed = closedReason(store, slot.date);
-  if (closed) return closed === "dayOff" ? "The business is closed that day" : "That isn't a working day";
+  if (closed) return t(closed === "dayOff" ? "err.closedDay" : "err.notWorkingDay");
   if (slot.startHour < store.settings.dayStart || slot.startHour + slot.hours > store.settings.dayEnd) {
-    return "That's outside working hours";
+    return t("err.outsideHours");
   }
   const clash = findClash(store.bookings, slot, ignoreId);
   if (!clash) return null;
-  const who = clash.employeeId ? store.employees.find((e) => e.id === clash.employeeId)?.name : "The team";
-  const customer = store.customers.find((c) => c.id === clash.booking.customerId)?.name ?? "another customer";
-  return `${who} is already booked with ${customer} then`;
+  const who = (clash.employeeId && store.employees.find((e) => e.id === clash.employeeId)?.name) || t("err.theTeam");
+  const customer = store.customers.find((c) => c.id === clash.booking.customerId)?.name ?? t("err.anotherCustomer");
+  return t("err.clash", { who, customer });
 }
 
 export const scheduleActions = {
@@ -33,9 +35,10 @@ export const scheduleActions = {
   rescheduleJob: defineHandler({
     schema: z.object({ bookingId: id, date, startHour: hour }),
     run: ({ bookingId, date, startHour }, ctx) => {
-      const job = ctx.store.bookings.find((b) => b.id === bookingId);
-      if (!job) return { ok: false, error: "No such job" };
-      if (job.status !== "scheduled") return { ok: false, error: `That job is ${job.status}` };
+      const { store } = ctx;
+      const job = store.bookings.find((b) => b.id === bookingId);
+      if (!job) return fail(store, "err.noJob");
+      if (job.status !== "scheduled") return fail(store, "err.jobIs", { status: translate(store.settings.lang, `status.${job.status}`).toLowerCase() });
       const problem = slotProblem(ctx, { date, startHour, hours: job.hours, employeeIds: job.employeeIds }, job.id);
       if (problem) return { ok: false, error: problem };
       ctx.store.updateBooking(bookingId, { date, startHour });
@@ -49,8 +52,8 @@ export const scheduleActions = {
     schema: z.object({ bookingId: id }),
     run: ({ bookingId }, { store }) => {
       const job = store.bookings.find((b) => b.id === bookingId);
-      if (!job) return { ok: false, error: "No such job" };
-      if (job.status !== "scheduled") return { ok: false, error: `That job is already ${job.status}` };
+      if (!job) return fail(store, "err.noJob");
+      if (job.status !== "scheduled") return fail(store, "err.jobAlready", { status: translate(store.settings.lang, `status.${job.status}`).toLowerCase() });
       store.setBookingStatus(bookingId, "cancelled");
       return { ok: true, undo: (fresh) => fresh.store.setBookingStatus(bookingId, "scheduled") };
     },
@@ -61,9 +64,9 @@ export const scheduleActions = {
     schema: z.object({ bookingId: id }),
     run: ({ bookingId }, { store, today }) => {
       const job = store.bookings.find((b) => b.id === bookingId);
-      if (!job) return { ok: false, error: "No such job" };
-      if (job.status !== "scheduled") return { ok: false, error: `That job is already ${job.status}` };
-      if (job.date > today) return { ok: false, error: "That job hasn't happened yet" };
+      if (!job) return fail(store, "err.noJob");
+      if (job.status !== "scheduled") return fail(store, "err.jobAlready", { status: translate(store.settings.lang, `status.${job.status}`).toLowerCase() });
+      if (job.date > today) return fail(store, "err.notYet");
       store.setBookingStatus(bookingId, "completed");
       return { ok: true, undo: (fresh) => fresh.store.setBookingStatus(bookingId, "scheduled") };
     },
@@ -74,10 +77,10 @@ export const scheduleActions = {
     schema: z.object({ employeeId: id, customerId: id, serviceId: id, date, startHour: hour }),
     run: ({ employeeId, customerId, serviceId, date, startHour }, ctx) => {
       const { store } = ctx;
-      if (!store.employees.some((e) => e.id === employeeId)) return { ok: false, error: "No such staff member" };
-      if (!store.customers.some((c) => c.id === customerId)) return { ok: false, error: "No such customer" };
+      if (!store.employees.some((e) => e.id === employeeId)) return fail(store, "err.noStaff");
+      if (!store.customers.some((c) => c.id === customerId)) return fail(store, "err.noCustomer");
       const service = store.services.find((s) => s.id === serviceId && s.active);
-      if (!service) return { ok: false, error: "No such service" };
+      if (!service) return fail(store, "err.noService");
       const hours = service.minHours;
       const problem = slotProblem(ctx, { date, startHour, hours, employeeIds: [employeeId] });
       if (problem) return { ok: false, error: problem };

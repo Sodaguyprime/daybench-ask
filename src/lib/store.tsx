@@ -5,6 +5,7 @@
 // There is no server and no database.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { loadDemo, resetDemo, saveDemo } from "./demo";
+import { localizeDemo } from "./demo-i18n";
 import { today } from "./format";
 import type { Booking, BusinessData, Customer, Employee, EmployeeDocument, Expense, Payment, PaymentState, Service, Settings } from "./types";
 
@@ -80,6 +81,15 @@ function useStoreValue(initial: Data) {
   const owedFor = (b: Booking) => (b.status === "completed" ? Math.max(0, b.price - paidFor(b.id)) : 0);
 
   const updateSettings = (patch: Partial<Omit<Settings, "logoPath">>) => {
+    // A new language rewrites the sample business's own text too (names, services, notes).
+    if (patch.lang && patch.lang !== settings.lang) {
+      const next = localizeDemo({ settings, customers, services, employees, expenses }, patch.lang);
+      setCustomers(next.customers);
+      setServices(next.services);
+      setEmployees(next.employees);
+      setExpenses(next.expenses);
+      patch = { businessName: next.settings.businessName, ...patch };
+    }
     setSettings((s) => ({ ...s, ...patch }));
   };
 

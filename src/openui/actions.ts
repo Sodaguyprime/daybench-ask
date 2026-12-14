@@ -1,4 +1,4 @@
-import type { ActionContext, ActionHandler, ActionResult } from "./define";
+import { fail, type ActionContext, type ActionHandler, type ActionResult } from "./define";
 // One import line per domain (see docs/plan/domain-recipe.md).
 import { moneyActions } from "./domains/money/actions";
 import { scheduleActions } from "./domains/schedule/actions";
@@ -20,8 +20,8 @@ const REGISTRY: Record<string, ActionHandler> = {
  */
 export function dispatch(name: string, payload: unknown, ctx: ActionContext): ActionResult {
   const handler = Object.hasOwn(REGISTRY, name) ? REGISTRY[name] : undefined;
-  if (!handler) return { ok: false, error: `Unknown action: ${name}` };
+  if (!handler) return fail(ctx.store, "err.unknownAction", { name });
   const parsed = handler.schema.safeParse(payload);
-  if (!parsed.success) return { ok: false, error: `Bad payload for ${name}` };
+  if (!parsed.success) return fail(ctx.store, "err.badPayload", { name });
   return handler.run(parsed.data, ctx);
 }

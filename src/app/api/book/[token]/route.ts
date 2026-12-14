@@ -14,7 +14,7 @@ async function safely(name: string, run: () => Promise<Result>) {
     return reply(await run());
   } catch (e) {
     console.error(`[book] ${name} failed:`, e instanceof Error ? e.message : e);
-    return Response.json({ error: "Booking is unavailable right now. Please try again soon." }, { status: 503 });
+    return Response.json({ error: "Booking is unavailable right now. Please try again soon.", code: "unavailable" }, { status: 503 });
   }
 }
 

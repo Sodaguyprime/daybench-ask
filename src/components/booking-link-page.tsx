@@ -1,21 +1,42 @@
 "use client";
 
 // S10: what a customer sees on a shared booking link. Pick a service, a day and a time,
-// leave a name and phone, done. English only for now (D13); it has no store, so no Settings.
+// leave a name and phone, done. It speaks the owner's app language, which the owner's
+// browser publishes with the link (D37); English until the page knows it, or for older links.
 import { useCallback, useEffect, useState } from "react";
 import { CalendarCheck, Loader2 } from "lucide-react";
 import type { DaySlots, PublicService } from "@/lib/booking-link";
 import { parseDate } from "@/lib/format";
+import { localeFor, translate, type Lang, type TKey } from "@/lib/i18n";
 import { Button, Field, Input, Textarea, cx } from "./ui";
 
-type Page = { businessName: string; brandColor: string; services: (PublicService & { days: DaySlots[] })[] };
+type Page = { businessName: string; brandColor: string; lang?: Lang; services: (PublicService & { days: DaySlots[] })[] };
 type Done = { service: string; date: string; startHour: number };
 
-const LOCALE = "en-US";
-const dayLabel = (iso: string, opts: Intl.DateTimeFormatOptions) => parseDate(iso).toLocaleDateString(LOCALE, opts);
-const timeLabel = (hour: number) =>
-  new Date(2000, 0, 1, Math.floor(hour), Math.round((hour % 1) * 60)).toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit" });
-const hoursLabel = (h: number) => `${h} hr${h === 1 ? "" : "s"}`;
+/** The server's refusal codes, as this page's own strings. */
+const ERRORS: Record<string, TKey> = {
+  inactive: "bpg.inactive",
+  details: "bpg.err.details",
+  tooMany: "bpg.err.tooMany",
+  taken: "bpg.err.taken",
+  paused: "bpg.err.paused",
+  unavailable: "bpg.err.unavailable",
+};
+const errorKey = (body: unknown): TKey => {
+  const code = body && typeof body === "object" && "code" in body ? String(body.code) : "";
+  return ERRORS[code] ?? "bpg.wrong";
+};
+
+/** Strings, dates and times in one language. English is the page's own default (en-US, as the demo's dollar business). */
+function labels(lang: Lang) {
+  const locale = lang === "en" ? "en-US" : localeFor(lang);
+  return {
+    t: (key: TKey, vars?: Record<string, string | number>) => translate(lang, key, vars, locale),
+    dayLabel: (iso: string, opts: Intl.DateTimeFormatOptions) => parseDate(iso).toLocaleDateString(locale, opts),
+    timeLabel: (hour: number) =>
+      new Date(2000, 0, 1, Math.floor(hour), Math.round((hour % 1) * 60)).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+  };
+}
 
 /** A row of pill buttons where one can be picked. */
 function Choice({ on, disabled, onClick, children, className }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
@@ -39,20 +60,20 @@ function Choice({ on, disabled, onClick, children, className }: { on: boolean; d
 
 export function BookingPage({ token }: { token: string }) {
   const [page, setPage] = useState<Page | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<TKey | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [date, setDate] = useState<string | null>(null);
   const [start, setStart] = useState<number | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", notes: "" });
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<TKey | null>(null);
   const [done, setDone] = useState<Done | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/book/${encodeURIComponent(token)}`, { cache: "no-store" }).catch(() => null);
-    if (!res) return setError("We couldn't reach the booking page. Check your connection and try again.");
+    if (!res) return setError("bpg.noReach");
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return setError(res.status === 404 ? "This booking link isn't active. Ask the business for a new one." : body.error);
+    if (!res.ok) return setError(res.status === 404 ? "bpg.inactive" : errorKey(body));
     setPage(body as Page);
     setServiceId((id) => id ?? (body as Page).services[0]?.id ?? null);
   }, [token]);
@@ -66,6 +87,14 @@ export function BookingPage({ token }: { token: string }) {
   useEffect(() => {
     if (page) document.documentElement.style.setProperty("--brand", page.brandColor);
   }, [page]);
+
+  const lang: Lang = page?.lang ?? "en";
+  const { t, dayLabel, timeLabel } = labels(lang);
+  // The page reads right to left in Arabic, like the dashboard.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
 
   const service = page?.services.find((s) => s.id === serviceId) ?? null;
   const days = service?.days ?? [];
@@ -84,7 +113,7 @@ export function BookingPage({ token }: { token: string }) {
     setSending(false);
     if (res?.status === 201) return setDone({ service: service.name, date, startHour: start });
     const body = await res?.json().catch(() => ({}));
-    setNotice(body?.error ?? "Something went wrong. Please try again.");
+    setNotice(errorKey(body));
     if (res?.status === 409) {
       setStart(null);
       load();
@@ -97,23 +126,27 @@ export function BookingPage({ token }: { token: string }) {
         {error ? (
           <section className="animate-rise rounded-card bg-white p-6 shadow-soft sm:p-8">
             <h1 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em]">
-              Booking <em>unavailable</em>
+              {t("bpg.unavailable1")} <em>{t("bpg.unavailable2")}</em>
             </h1>
-            <p className="mt-2 text-base text-muted">{error}</p>
+            <p className="mt-2 text-base text-muted">{t(error)}</p>
           </section>
         ) : !page ? (
           <div className="grid min-h-60 place-items-center text-muted" aria-busy="true">
-            <Loader2 className="size-6 animate-spin" aria-label="Loading" />
+            <Loader2 className="size-6 animate-spin" aria-label={t("bpg.loading")} />
           </div>
         ) : done ? (
           <section className="animate-rise rounded-panel bg-money p-6 sm:p-10" aria-live="polite">
             <CalendarCheck className="size-6" aria-hidden />
             <h1 className="mt-4 font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] md:text-4xl">
-              You&apos;re <em>booked</em>
+              {t("bpg.booked1")} <em>{t("bpg.booked2")}</em>
             </h1>
             <p className="mt-2 text-base">
-              {done.service} with {page.businessName} on {dayLabel(done.date, { weekday: "long", month: "long", day: "numeric" })} at {timeLabel(done.startHour)}.
-              They&apos;ll contact you on the number you gave if anything changes.
+              {t("bpg.doneText", {
+                service: done.service,
+                business: page.businessName,
+                date: dayLabel(done.date, { weekday: "long", month: "long", day: "numeric" }),
+                time: timeLabel(done.startHour),
+              })}
             </p>
             <Button
               variant="secondary"
@@ -125,7 +158,7 @@ export function BookingPage({ token }: { token: string }) {
                 load();
               }}
             >
-              Book another visit
+              {t("bpg.another")}
             </Button>
           </section>
         ) : (
@@ -133,13 +166,13 @@ export function BookingPage({ token }: { token: string }) {
             <header>
               <p className="text-[13px] font-medium uppercase tracking-[0.02em] text-muted">{page.businessName}</p>
               <h1 className="mt-1 font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] md:text-4xl">
-                Book a <em>visit</em>
+                {t("bpg.title1")} <em>{t("bpg.title2")}</em>
               </h1>
             </header>
 
             <section aria-labelledby="pick-service" className="animate-rise rounded-panel bg-sched p-4 sm:p-8">
               <h2 id="pick-service" className="text-sm font-medium">
-                1. What do you need?
+                {t("bpg.step1")}
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {page.services.map((s) => (
@@ -152,14 +185,14 @@ export function BookingPage({ token }: { token: string }) {
                     }}
                   >
                     <span>{s.name}</span>
-                    <span className={cx("text-xs font-normal", s.id === serviceId ? "text-white/80" : "text-ink-soft")}>{hoursLabel(s.hours)}</span>
+                    <span className={cx("text-xs font-normal", s.id === serviceId ? "text-white/80" : "text-ink-soft")}>{t("bpg.hours", { n: s.hours })}</span>
                   </Choice>
                 ))}
               </div>
 
-              <h2 className="mt-6 text-sm font-medium">2. Pick a day</h2>
+              <h2 className="mt-6 text-sm font-medium">{t("bpg.step2")}</h2>
               {days.length === 0 ? (
-                <p className="mt-3 text-sm">No days are open in the next two weeks.</p>
+                <p className="mt-3 text-sm">{t("bpg.noDays")}</p>
               ) : (
                 <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
                   {days.map((d) => (
@@ -175,16 +208,16 @@ export function BookingPage({ token }: { token: string }) {
                     >
                       <span className="text-xs font-normal">{dayLabel(d.date, { weekday: "short" })}</span>
                       <span className="num whitespace-nowrap">{dayLabel(d.date, { month: "short", day: "numeric" })}</span>
-                      {d.full && <span className="text-xs font-normal">Full</span>}
+                      {d.full && <span className="text-xs font-normal">{t("bpg.full")}</span>}
                     </Choice>
                   ))}
                 </div>
               )}
-              {days.length > 0 && days.every((d) => d.full) && <p className="mt-3 text-sm">Fully booked for the next two weeks. Please check back soon.</p>}
+              {days.length > 0 && days.every((d) => d.full) && <p className="mt-3 text-sm">{t("bpg.allFull")}</p>}
 
               {day && !day.full && (
                 <>
-                  <h2 className="mt-6 text-sm font-medium">3. Pick a time</h2>
+                  <h2 className="mt-6 text-sm font-medium">{t("bpg.step3")}</h2>
                   <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
                     {day.starts.map((h) => (
                       <Choice key={h} on={h === start} onClick={() => setStart(h)}>
@@ -199,27 +232,27 @@ export function BookingPage({ token }: { token: string }) {
             {service && date && start !== null && (
               <form onSubmit={submit} className="animate-rise flex flex-col gap-4 rounded-card bg-white p-4 shadow-soft sm:p-6">
                 <p className="text-sm text-muted">
-                  {service.name}, {dayLabel(date, { weekday: "long", month: "short", day: "numeric" })} at {timeLabel(start)}
+                  {t("bpg.summary", { service: service.name, date: dayLabel(date, { weekday: "long", month: "short", day: "numeric" }), time: timeLabel(start) })}
                 </p>
-                <Field label="Your name">
+                <Field label={t("bpg.name")}>
                   {(id) => <Input id={id} required maxLength={80} autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}
                 </Field>
-                <Field label="Phone" hint="So they can confirm or reach you on the day.">
+                <Field label={t("bpg.phone")} hint={t("bpg.phoneHint")}>
                   {(id) => (
                     <Input id={id} required type="tel" minLength={5} maxLength={30} autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                   )}
                 </Field>
-                <Field label="Anything they should know? (optional)">
+                <Field label={t("bpg.notes")}>
                   {(id) => <Textarea id={id} maxLength={300} rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />}
                 </Field>
                 {notice && (
                   <p role="alert" className="rounded-control border border-ink px-3 py-2 text-sm">
-                    {notice}
+                    {t(notice)}
                   </p>
                 )}
                 <Button type="submit" disabled={sending} className="self-start">
                   {sending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                  Book {timeLabel(start)}
+                  {t("bpg.book", { time: timeLabel(start) })}
                 </Button>
               </form>
             )}

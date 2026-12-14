@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import type { EmployeeDocument } from "@/lib/types";
-import { defineHandler } from "../../define";
+import { defineHandler, fail } from "../../define";
 import { isIsoDate } from "../core/queries";
 
 /** The fields saveDocument takes, with the file left as it is. */
@@ -12,9 +12,9 @@ export const documentActions = {
     schema: z.object({ documentId: z.string(), expiry: z.string().refine(isIsoDate) }),
     run: ({ documentId, expiry }, { store, today }) => {
       const doc = store.documents.find((d) => d.id === documentId);
-      if (!doc) return { ok: false, error: "No such document" };
-      if (expiry <= today) return { ok: false, error: "The new expiry has to be after today" };
-      if (expiry <= doc.expiry) return { ok: false, error: "The new expiry has to be later than the current one" };
+      if (!doc) return fail(store, "err.noDoc");
+      if (expiry <= today) return fail(store, "err.expiryAfterToday");
+      if (expiry <= doc.expiry) return fail(store, "err.expiryLater");
       store.saveDocument(fields(doc, expiry));
       return { ok: true, undo: (ctx) => ctx.store.saveDocument(fields(doc, doc.expiry)) };
     },
@@ -28,8 +28,8 @@ export const documentActions = {
     schema: z.object({ documentId: z.string() }),
     run: ({ documentId }, { store }) => {
       const doc = store.documents.find((d) => d.id === documentId);
-      if (!doc) return { ok: false, error: "No such document" };
-      if (!store.employees.find((e) => e.id === doc.employeeId)?.phone.trim()) return { ok: false, error: "No phone number for this staff member" };
+      if (!doc) return fail(store, "err.noDoc");
+      if (!store.employees.find((e) => e.id === doc.employeeId)?.phone.trim()) return fail(store, "err.noPhoneStaff");
       return { ok: true };
     },
   }),

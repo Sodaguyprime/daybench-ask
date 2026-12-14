@@ -10,6 +10,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { demoData } from "@/lib/demo";
+import { localizeDemo } from "@/lib/demo-i18n";
 import { today as todayIso } from "@/lib/format";
 import { translate, type Lang } from "@/lib/i18n";
 import type { Recordings } from "@/openui/cache";
@@ -26,7 +27,8 @@ const LANGS: Lang[] = ["en", "ar"];
 const TRIES = 3;
 
 async function record(question: string, lang: Lang, today: string): Promise<string> {
-  const context = buildContext(demoData(today), today, lang);
+  // As a visitor in this language sends it: the sample business with its text in that language (D37).
+  const context = buildContext(localizeDemo(demoData(today), lang), today, lang);
   for (let attempt = 1; ; attempt++) {
     let answer = "";
     for await (const text of streamAnswer(SYSTEM_PROMPT, questionMessage(context, question))) answer += text;

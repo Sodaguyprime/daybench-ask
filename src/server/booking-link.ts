@@ -27,7 +27,7 @@ export const DAYS_AHEAD = 14;
 
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
-const notFound: Result = { status: 404, body: { error: "This booking link is not active" } };
+const notFound: Result = { status: 404, body: { error: "This booking link is not active", code: "inactive" } };
 
 const SnapshotSchema = z.object({
   businessName: z.string().max(80),
@@ -40,6 +40,7 @@ const SnapshotSchema = z.object({
   maxPerDay: z.number().int().min(0).max(100),
   crews: z.number().int().min(1).max(100),
   busy: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), startHour: z.number(), hours: z.number() })).max(2000),
+  lang: z.enum(["en", "ar"]).default("en"),
 });
 const PublishBody = z.object({ snapshot: SnapshotSchema, ack: z.array(z.string().max(64)).max(200) });
 
@@ -78,6 +79,7 @@ export async function view({ db, token, today }: { db: BookingDb; token: string;
     body: {
       businessName: snap.businessName,
       brandColor: snap.brandColor,
+      lang: snap.lang ?? "en",
       services: snap.services.map((s) => ({ ...s, days: openSlots(snap, s.hours, from, DAYS_AHEAD) })),
     },
   };
@@ -116,20 +118,20 @@ export async function book({
 }): Promise<Result> {
   if (!TOKEN.test(token)) return notFound;
   const parsed = BookBody.safeParse(body);
-  if (!parsed.success) return { status: 400, body: { error: "Please check your details" } };
+  if (!parsed.success) return { status: 400, body: { error: "Please check your details", code: "details" } };
   const snap = await liveSnapshot(db, token);
   if (!snap) return notFound;
   const day = now.toISOString().slice(0, 10);
   if ((await counter.incr(`book:v:${day}:${visitor}`, 2 * 86_400)) > PER_VISITOR_PER_DAY) {
-    return { status: 429, body: { error: "Too many bookings today. Please call the business instead." } };
+    return { status: 429, body: { error: "Too many bookings today. Please call the business instead.", code: "tooMany" } };
   }
   const b = parsed.data;
   const service = snap.services.find((s) => s.id === b.serviceId);
-  const taken = { status: 409, body: { error: "That time was just taken. Please pick another." } };
+  const taken = { status: 409, body: { error: "That time was just taken. Please pick another.", code: "taken" } };
   if (!service || b.date <= today) return taken;
   const [slots] = openSlots(snap, service.hours, b.date, 1);
   if (slots?.date !== b.date || !slots.starts.includes(b.startHour)) return taken;
-  if ((await db.listRequests(token)).length >= MAX_PENDING) return { status: 429, body: { error: "Bookings are paused. Please try later." } };
+  if ((await db.listRequests(token)).length >= MAX_PENDING) return { status: 429, body: { error: "Bookings are paused. Please try later.", code: "paused" } };
 
   const req: BookingRequest = { id: crypto.randomUUID(), ...b, hours: service.hours, createdAt: now.toISOString() };
   await db.addRequest(token, req, LINK_TTL);

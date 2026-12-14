@@ -8,6 +8,7 @@
 // - exactly two unpaid jobs and one part-paid job, all in the last two weeks
 // - one expired visa, and one visa expiring in 9 days
 // - the AC technician free next Thursday afternoon
+import { localizeDemo } from "./demo-i18n";
 import { addDays, monthKey, parseDate } from "./format";
 import type { Booking, BusinessData, Customer, DocType, Employee, EmployeeDocument, Expense, Payment, PaymentMethod, Service } from "./types";
 
@@ -299,7 +300,8 @@ export function loadDemo(storage: Pick<Storage, "getItem">, today: string): Busi
       const data = JSON.parse(saved) as BusinessData;
       // S10 added settings: fill them in for demos saved before it.
       data.settings = Object.assign({ maxBookingsPerDay: 6, bookingLink: null }, data.settings);
-      return data;
+      // Copies saved in Arabic before the sample had Arabic text get it now.
+      return localizeDemo(data, data.settings.lang);
     }
   } catch {
     /* unreadable or storage blocked: start fresh */

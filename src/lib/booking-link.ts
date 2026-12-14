@@ -20,6 +20,8 @@ export type Snapshot = {
   maxPerDay: number; // 0 = no limit
   crews: number; // how many jobs can run at the same time
   busy: Busy[];
+  /** The owner's app language, so the page speaks it too. Links published before it existed mean English. */
+  lang?: "en" | "ar";
 };
 
 export type DaySlots = { date: string; full: boolean; starts: number[] };
@@ -64,6 +66,7 @@ export function buildSnapshot(data: BusinessData, from: string): Snapshot {
     busy: data.bookings
       .filter((b) => b.status !== "cancelled" && b.date >= from)
       .map((b) => ({ date: b.date, startHour: b.startHour, hours: b.hours })),
+    lang: s.lang,
   };
 }
 

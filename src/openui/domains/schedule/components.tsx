@@ -32,8 +32,8 @@ function Problem({ text }: { text: string }) {
   return <p className={cx(CARD, "p-5 text-muted")}>{text}</p>;
 }
 
-function closedText(closed: Exclude<Closed, null>) {
-  return closed === "dayOff" ? "The business is closed that day." : "That isn't a working day.";
+function closedText(fmt: Fmt, closed: Exclude<Closed, null>) {
+  return fmt.t(closed === "dayOff" ? "gen.closedDayOff" : "gen.notWorkingDay");
 }
 
 function jobLine(store: Store, b: Booking) {
@@ -49,20 +49,20 @@ export const DayTimeline = defineComponent({
     const store = useStore();
     const fmt = useFmt();
     const rows = dayJobs(store, props.date, props.staff);
-    if (!rows) return <Problem text="Couldn't read that day or those staff." />;
+    if (!rows) return <Problem text={fmt.t("gen.badDayStaff")} />;
     const closed = closedReason(store, props.date);
     return (
       <section className={CARD} aria-label={fmt.date(props.date, { weekday: "long", day: "numeric", month: "long" })}>
         <p className="border-b border-line px-4 py-3 font-medium">
           {fmt.date(props.date, { weekday: "long", day: "numeric", month: "long" })}
-          {closed && <span className="ms-2 text-sm font-normal text-muted">{closedText(closed)}</span>}
+          {closed && <span className="ms-2 text-sm font-normal text-muted">{closedText(fmt, closed)}</span>}
         </p>
         <ul className="divide-y divide-line">
           {rows.map(({ employee, jobs }) => (
             <li key={employee.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:gap-4">
               <p className="w-32 shrink-0 font-medium">{employee.name}</p>
               {jobs.length === 0 ? (
-                <p className="text-sm text-muted">No jobs</p>
+                <p className="text-sm text-muted">{fmt.t("gen.noJobs")}</p>
               ) : (
                 <ul className="flex min-w-0 flex-1 flex-col gap-2">
                   {jobs.map((b) => (
@@ -70,7 +70,7 @@ export const DayTimeline = defineComponent({
                       <p className="num font-medium">{fmt.timeRange(b.startHour, b.hours)}</p>
                       <p className="truncate">
                         {jobLine(store, b)}
-                        {b.status === "completed" && <span className="ms-2 text-muted">Done</span>}
+                        {b.status === "completed" && <span className="ms-2 text-muted">{fmt.t("gen.done")}</span>}
                       </p>
                     </li>
                   ))}
@@ -102,7 +102,7 @@ function AssignForm(props: { employeeId: string; date: string; window: Window; s
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
-        trigger(`Book ${customer.name} with ${employee?.name} at ${fmt.time(startHour)}`, undefined, {
+        trigger(fmt.t("gen.bookMsg", { customer: customer.name, staff: employee?.name ?? "", time: fmt.time(startHour) }), undefined, {
           type: "assignJob",
           params: { employeeId: props.employeeId, customerId, serviceId, date: props.date, startHour },
         });
@@ -111,9 +111,9 @@ function AssignForm(props: { employeeId: string; date: string; window: Window; s
     >
       {!props.customerId && (
         <label className="flex flex-col gap-1 text-sm">
-          Customer
+          {fmt.t("bf.customer")}
           <select className={INPUT} value={customerId} onChange={(e) => setCustomerId(e.target.value)} required>
-            <option value="">Choose…</option>
+            <option value="">{fmt.t("gen.choose")}</option>
             {store.customers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -124,9 +124,9 @@ function AssignForm(props: { employeeId: string; date: string; window: Window; s
       )}
       {!props.serviceId && (
         <label className="flex flex-col gap-1 text-sm">
-          Service
+          {fmt.t("bf.service")}
           <select className={INPUT} value={serviceId} onChange={(e) => setServiceId(e.target.value)} required>
-            <option value="">Choose…</option>
+            <option value="">{fmt.t("gen.choose")}</option>
             {store.services
               .filter((s) => s.active)
               .map((s) => (
@@ -138,7 +138,7 @@ function AssignForm(props: { employeeId: string; date: string; window: Window; s
         </label>
       )}
       <label className="flex flex-col gap-1 text-sm">
-        Start
+        {fmt.t("bf.start")}
         <select className={cx(INPUT, "num")} value={startHour} onChange={(e) => setStartHour(Number(e.target.value))}>
           {halfHours(props.window.start, props.window.end - (service?.minHours ?? 1) + 0.5).map((h) => (
             <option key={h} value={h}>
@@ -148,10 +148,10 @@ function AssignForm(props: { employeeId: string; date: string; window: Window; s
         </select>
       </label>
       <button type="submit" disabled={!ready} className={cx(PRIMARY, "disabled:opacity-50")}>
-        Book
+        {fmt.t("gen.book")}
       </button>
       <button type="button" onClick={props.onDone} className={SECONDARY}>
-        Cancel
+        {fmt.t("common.cancel")}
       </button>
     </form>
   );
@@ -174,13 +174,13 @@ export const StaffAvailability = defineComponent({
     const fmt = useFmt();
     const [open, setOpen] = useState<string | null>(null);
     const result = freeWindows(store, props.date, props.fromHour, props.toHour, props.staff);
-    if (!result) return <Problem text="Couldn't read that day, those hours or those staff." />;
+    if (!result) return <Problem text={fmt.t("gen.badHours")} />;
     const serviceId = props.service ? resolveAlias(store, props.service) : null;
     const customerId = props.customer ? resolveAlias(store, props.customer) : null;
     const day = fmt.date(props.date, { weekday: "long", day: "numeric", month: "long" });
-    if (result.closed) return <Problem text={`${day}: ${closedText(result.closed)}`} />;
+    if (result.closed) return <Problem text={`${day}: ${closedText(fmt, result.closed)}`} />;
     return (
-      <section className={CARD} aria-label={`Free time on ${day}`}>
+      <section className={CARD} aria-label={fmt.t("gen.freeOn", { day })}>
         <p className="border-b border-line px-4 py-3 font-medium">
           {day}
           <span className="num ms-2 text-sm font-normal text-muted">
@@ -196,7 +196,7 @@ export const StaffAvailability = defineComponent({
                   {employee.role && <p className="text-sm text-muted">{employee.role}</p>}
                 </div>
                 {windows.length === 0 ? (
-                  <p className="text-sm text-muted">Busy the whole time</p>
+                  <p className="text-sm text-muted">{fmt.t("gen.busyAll")}</p>
                 ) : (
                   <ul className="flex flex-wrap gap-2">
                     {windows.map((w) => {
@@ -205,7 +205,7 @@ export const StaffAvailability = defineComponent({
                         <li key={key} className={cx("flex items-center gap-2 rounded-control py-1 ps-3 pe-1 text-sm ring-1 ring-inset", toneOf(store, employee.id))}>
                           <span className="num">{fmt.timeRange(w.start, w.end - w.start)}</span>
                           <button type="button" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)} className={SECONDARY}>
-                            Assign
+                            {fmt.t("gen.assign")}
                           </button>
                         </li>
                       );
@@ -234,7 +234,7 @@ export const StaffAvailability = defineComponent({
   },
 });
 
-const PAID_TEXT = { paid: "Paid", partial: "Part paid", unpaid: "Not paid" } as const;
+const PAID_TEXT = { paid: "pay.paid", partial: "pay.partial", unpaid: "pay.unpaid" } as const;
 
 function RescheduleForm({ job, onDone }: { job: Booking; onDone: () => void }) {
   const store = useStore();
@@ -248,7 +248,7 @@ function RescheduleForm({ job, onDone }: { job: Booking; onDone: () => void }) {
       className="flex flex-wrap items-end gap-2 rounded-lg bg-surface p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        trigger(`Move ${store.customer(job.customerId)?.name}'s job to ${fmt.date(date)} ${fmt.time(startHour)}`, undefined, {
+        trigger(fmt.t("gen.moveMsg", { name: store.customer(job.customerId)?.name ?? "—", when: `${fmt.date(date)} ${fmt.time(startHour)}` }), undefined, {
           type: "rescheduleJob",
           params: { bookingId: job.id, date, startHour },
         });
@@ -256,11 +256,11 @@ function RescheduleForm({ job, onDone }: { job: Booking; onDone: () => void }) {
       }}
     >
       <label className="flex flex-col gap-1 text-sm">
-        Day
+        {fmt.t("gen.day")}
         <input type="date" className={INPUT} value={date} min={today()} onChange={(e) => setDate(e.target.value)} required />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Start
+        {fmt.t("bf.start")}
         <select className={cx(INPUT, "num")} value={startHour} onChange={(e) => setStartHour(Number(e.target.value))}>
           {halfHours(dayStart, dayEnd - job.hours + 0.5).map((h) => (
             <option key={h} value={h}>
@@ -270,29 +270,29 @@ function RescheduleForm({ job, onDone }: { job: Booking; onDone: () => void }) {
         </select>
       </label>
       <button type="submit" className={PRIMARY}>
-        Move
+        {fmt.t("gen.move")}
       </button>
       <button type="button" onClick={onDone} className={SECONDARY}>
-        Cancel
+        {fmt.t("common.cancel")}
       </button>
     </form>
   );
 }
 
 function JobDetails({ job, store, fmt }: { job: Booking; store: Store; fmt: Fmt }) {
-  const staff = job.employeeIds.map((id) => store.employee(id)?.name).filter(Boolean).join(", ") || "Whole team";
+  const staff = job.employeeIds.map((id) => store.employee(id)?.name).filter(Boolean).join(fmt.t("common.listComma")) || fmt.t("gen.wholeTeam");
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-      <dt className="text-muted">When</dt>
+      <dt className="text-muted">{fmt.t("gen.when")}</dt>
       <dd className="num">
         {fmt.date(job.date)} · {fmt.timeRange(job.startHour, job.hours)}
       </dd>
-      <dt className="text-muted">Staff</dt>
+      <dt className="text-muted">{fmt.t("cust.fStaff")}</dt>
       <dd>{staff}</dd>
-      <dt className="text-muted">Price</dt>
+      <dt className="text-muted">{fmt.t("bd.price")}</dt>
       <dd className="num">
         {fmt.moneyText(job.price)}
-        {job.status === "completed" && <span className="ms-2 text-muted">{PAID_TEXT[store.paymentState(job)]}</span>}
+        {job.status === "completed" && <span className="ms-2 text-muted">{fmt.t(PAID_TEXT[store.paymentState(job)])}</span>}
       </dd>
     </dl>
   );
@@ -320,7 +320,7 @@ export const JobCard = defineComponent({
     const [pinned, setPinned] = useState<string | null>(null);
     if (found && pinned === null) setPinned(found.id);
     const job = pinned ? store.bookings.find((b) => b.id === pinned) : found;
-    if (!job) return <Problem text="Couldn't find exactly one job matching that." />;
+    if (!job) return <Problem text={fmt.t("gen.badJob")} />;
 
     const name = store.customer(job.customerId)?.name ?? "—";
     const scheduled = job.status === "scheduled";
@@ -337,7 +337,7 @@ export const JobCard = defineComponent({
             <p className="text-sm text-muted">{store.service(job.serviceId)?.name}</p>
           </div>
           {!scheduled && (
-            <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium">{job.status === "completed" ? "Done" : "Cancelled"}</span>
+            <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium">{fmt.t(job.status === "completed" ? "gen.done" : "status.cancelled")}</span>
           )}
         </header>
         <JobDetails job={job} store={store} fmt={fmt} />
@@ -350,21 +350,21 @@ export const JobCard = defineComponent({
                 <button
                   type="button"
                   className={PRIMARY}
-                  onClick={() => act(`Move ${name}'s job to ${fmt.date(moveDate)} ${fmt.time(moveHour)}`, "rescheduleJob", { bookingId: job.id, date: moveDate, startHour: moveHour })}
+                  onClick={() => act(fmt.t("gen.moveMsg", { name, when: `${fmt.date(moveDate)} ${fmt.time(moveHour)}` }), "rescheduleJob", { bookingId: job.id, date: moveDate, startHour: moveHour })}
                 >
-                  Move to {fmt.date(moveDate)} {fmt.time(moveHour)}
+                  {fmt.t("gen.moveTo", { when: `${fmt.date(moveDate)} ${fmt.time(moveHour)}` })}
                 </button>
               )}
               <button type="button" className={SECONDARY} onClick={() => setEditing(true)}>
-                Reschedule
+                {fmt.t("gen.reschedule")}
               </button>
               {job.date <= today() && (
-                <button type="button" className={SECONDARY} onClick={() => act(`Mark ${name}'s job done`, "completeJob", { bookingId: job.id })}>
-                  Mark done
+                <button type="button" className={SECONDARY} onClick={() => act(fmt.t("gen.markDoneMsg", { name }), "completeJob", { bookingId: job.id })}>
+                  {fmt.t("gen.markDone")}
                 </button>
               )}
-              <button type="button" className={SECONDARY} onClick={() => act(`Cancel ${name}'s job`, "cancelJob", { bookingId: job.id })}>
-                Cancel job
+              <button type="button" className={SECONDARY} onClick={() => act(fmt.t("gen.cancelJobMsg", { name }), "cancelJob", { bookingId: job.id })}>
+                {fmt.t("gen.cancelJob")}
               </button>
             </div>
           ))}
@@ -382,19 +382,19 @@ export const WeekStrip = defineComponent({
     const fmt = useFmt();
     const trigger = useTriggerAction();
     const week = weekCounts(store, props.date);
-    if (!week) return <Problem text="Couldn't read that week." />;
+    if (!week) return <Problem text={fmt.t("gen.badWeek")} />;
     const now = today();
     return (
-      <ul className="grid grid-cols-7 gap-1 sm:gap-2" aria-label="Jobs this week">
+      <ul className="grid grid-cols-7 gap-1 sm:gap-2" aria-label={fmt.t("gen.weekJobs")}>
         {week.map((d) => {
           const long = fmt.date(d.date, { weekday: "long", day: "numeric", month: "long" });
-          const question = `What's on ${long}?`;
+          const question = fmt.t("gen.whatsOn", { day: long });
           return (
             <li key={d.date}>
               <button
                 type="button"
                 onClick={() => trigger(question, undefined, { type: "ask", params: { question } })}
-                aria-label={d.closed ? `${long}: closed` : `${long}: ${d.count} jobs`}
+                aria-label={d.closed ? fmt.t("gen.dayClosed", { day: long }) : fmt.t("gen.dayCount", { day: long, n: d.count })}
                 className={cx(
                   "flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center hover:bg-fill",
                   d.date === now ? "border-navy" : "border-line",
@@ -403,7 +403,7 @@ export const WeekStrip = defineComponent({
               >
                 <span className="text-xs">{fmt.date(d.date, { weekday: "short" })}</span>
                 <span className="num font-medium">{fmt.n(Number(d.date.slice(8)))}</span>
-                <span className="num text-xs text-muted">{d.closed ? "Off" : d.count}</span>
+                <span className="num text-xs text-muted">{d.closed ? fmt.t("gen.off") : fmt.n(d.count)}</span>
               </button>
             </li>
           );
