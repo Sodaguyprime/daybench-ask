@@ -127,6 +127,15 @@ README with a GIF, record and edit the video, publish the post, submit the form.
 
 ---
 
+## S10 · Online booking link (added Dec 14)
+
+**Needs:** S2, S6.1. **Owns:** `src/lib/booking-link.ts`, `src/server/booking-link.ts`, `src/app/api/book/`, `src/app/book/`, `src/components/booking-link-*.tsx`, plus small marked additions to `types.ts`, `store.tsx`, `demo.ts`, `i18n.ts`, the settings page and the app layout.
+- The owner turns on a shareable booking page at `/book/<token>`. Customers pick a service, a day and a time and leave their name and phone, and the booking appears in the dashboard.
+- Settings gets **Online bookings per day**, which sets and changes how many bookings a day the page allows.
+- Seams (agreed Dec 14): `openSlots` (pure), the `/api/book` handlers on an in-memory db, and `importRequests` (pure).
+
+---
+
 ## S9 · After the hackathon
 - WhatsApp channel (`@openuidev/channels`, Meta Cloud API)
 - Arabic demo and RTL pass on generated screens

@@ -274,6 +274,8 @@ export function demoData(today: string): BusinessData {
       currency: "USD",
       lang: "en",
       numerals: "latn",
+      maxBookingsPerDay: 6,
+      bookingLink: null,
     },
     customers,
     services,
@@ -293,7 +295,12 @@ const KEY = "daybench-ask-demo-v1"; // bump when the demo data's shape changes
 export function loadDemo(storage: Pick<Storage, "getItem">, today: string): BusinessData {
   try {
     const saved = storage.getItem(KEY);
-    if (saved) return JSON.parse(saved) as BusinessData;
+    if (saved) {
+      const data = JSON.parse(saved) as BusinessData;
+      // S10 added settings: fill them in for demos saved before it.
+      data.settings = Object.assign({ maxBookingsPerDay: 6, bookingLink: null }, data.settings);
+      return data;
+    }
   } catch {
     /* unreadable or storage blocked: start fresh */
   }

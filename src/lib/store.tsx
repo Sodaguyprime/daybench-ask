@@ -227,6 +227,12 @@ function useStoreValue(initial: Data) {
       setDocuments((xs) => xs.filter((x) => x.id !== id));
     },
 
+    /** S10: adds bookings made on the public booking page (see importRequests), with any new customers. */
+    importOnline: ({ customers: cs, bookings: bs }: { customers: Customer[]; bookings: Booking[] }) => {
+      if (cs.length) setCustomers((xs) => [...xs, ...cs.filter((c) => !xs.some((x) => x.id === c.id))]);
+      if (bs.length) setBookings((xs) => [...xs, ...bs.filter((b) => !xs.some((x) => x.id === b.id))]);
+    },
+
     toggleDayOff: (date: string) =>
       updateSettings({
         daysOff: settings.daysOff.includes(date) ? settings.daysOff.filter((d) => d !== date) : [...settings.daysOff, date],

@@ -456,6 +456,23 @@ const en = {
   "ex.payments": "Payments",
   "ex.expenses": "Expenses",
   "ex.note": "Note",
+  // S10 online booking link
+  "bl.title": "Online booking",
+  "bl.hint": "Share a page where customers pick an open time themselves. Their bookings land in your calendar.",
+  "bl.turnOn": "Turn on booking page",
+  "bl.link": "Your booking link",
+  "bl.copy": "Copy link",
+  "bl.copied": "Copied",
+  "bl.open": "Open page",
+  "bl.newLink": "New link",
+  "bl.newLinkHint": "A new link stops the old one from working. Only your name, services and open times are shown on it.",
+  "bl.turnOff": "Turn off",
+  "bl.perDay": "Online bookings per day",
+  "bl.perDayHint": "Once a day has this many bookings, the page shows it as full. You can still add bookings yourself.",
+  "bl.noLimit": "No limit",
+  "bl.fewer": "Fewer bookings per day",
+  "bl.more": "More bookings per day",
+  "bl.newBooking": "New online booking: {name}, {when}",
 
 
 } satisfies Record<string, Entry>;
@@ -910,6 +927,23 @@ const ar: Record<TKey, Entry> = {
   "ex.payments": "الدفعات",
   "ex.expenses": "المصروفات",
   "ex.note": "ملاحظة",
+  // S10 online booking link
+  "bl.title": "الحجز عبر الإنترنت",
+  "bl.hint": "شارك صفحة يختار فيها العملاء وقتًا متاحًا بأنفسهم. تظهر حجوزاتهم في تقويمك.",
+  "bl.turnOn": "تفعيل صفحة الحجز",
+  "bl.link": "رابط الحجز الخاص بك",
+  "bl.copy": "نسخ الرابط",
+  "bl.copied": "تم النسخ",
+  "bl.open": "فتح الصفحة",
+  "bl.newLink": "رابط جديد",
+  "bl.newLinkHint": "الرابط الجديد يوقف الرابط القديم. تظهر فيه فقط اسم نشاطك وخدماتك والأوقات المتاحة.",
+  "bl.turnOff": "إيقاف",
+  "bl.perDay": "الحجوزات عبر الإنترنت في اليوم",
+  "bl.perDayHint": "عندما يصل اليوم إلى هذا العدد من الحجوزات، تعرضه الصفحة كمكتمل. يمكنك دائمًا إضافة حجوزات بنفسك.",
+  "bl.noLimit": "بلا حد",
+  "bl.fewer": "حجوزات أقل في اليوم",
+  "bl.more": "حجوزات أكثر في اليوم",
+  "bl.newBooking": "حجز جديد عبر الإنترنت: {name}، {when}",
 
 
 };

@@ -22,6 +22,7 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 | S7.2+7.3 | [#14](https://github.com/Sodaguyprime/daybench-ask/issues/14) | Tokens and shell rearrange | S7.1, S0.1, S1.1 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
 | S7.4 | [#15](https://github.com/Sodaguyprime/daybench-ask/issues/15) | Motion | S7.3 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
 | S7.5 | [#16](https://github.com/Sodaguyprime/daybench-ask/issues/16) | Design review | S7.4, S2–S5 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
+| S10 | — | Online booking link + bookings per day | S2, S6.1 | In review | Ammar | s10-booking-link | |
 | S8.1 | [#17](https://github.com/Sodaguyprime/daybench-ask/issues/17) | Deploy | S6.1 | Blocked | | | |
 | S8.2 | [#18](https://github.com/Sodaguyprime/daybench-ask/issues/18) | QA and evals | everything else | Blocked | | | |
 | S8.3 | [#19](https://github.com/Sodaguyprime/daybench-ask/issues/19) | README, video, post, submit | S8.2 | Blocked | | | |

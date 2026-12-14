@@ -69,7 +69,13 @@ export type Settings = {
   currency: CurrencyCode;
   lang: "en" | "ar";
   numerals: Numerals;
+  // S10 online booking link (D33–D35)
+  maxBookingsPerDay: number; // online bookings a day; 0 = no limit
+  bookingLink: BookingLink | null; // null = the public booking page is off
 };
+
+/** S10: the public token visitors use, and the secret key only this browser holds. */
+export type BookingLink = { token: string; ownerKey: string };
 
 /** Digits used when the app is in Arabic: 123 or ١٢٣. English always uses 123. */
 export type Numerals = "latn" | "arab";

@@ -10,6 +10,7 @@ import { CURRENCIES, fromAmountInput, toAmountInput, today } from "@/lib/format"
 import { useFmt } from "@/lib/use-fmt";
 import type { CurrencyCode, Numerals, Service } from "@/lib/types";
 import { Money } from "@/components/money";
+import { BookingLinkSettings } from "@/components/booking-link-settings";
 import { Button, Card, CardHeader, ConfirmDialog, Empty, Field, Input, Modal, PageHeader, Select, Tabs, cx } from "@/components/ui";
 
 const HOURS = Array.from({ length: 19 }, (_, i) => 5 + i); // 5:00 – 23:00
@@ -137,6 +138,7 @@ export default function SettingsPage() {
               <p className="text-sm text-muted">{t("st.daysOffHint")}</p>
             </div>
           </Card>
+          <BookingLinkSettings />
         </div>
 
         <div className="flex flex-col gap-6">
