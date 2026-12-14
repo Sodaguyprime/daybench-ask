@@ -3,6 +3,7 @@ import type { ActionContext, ActionHandler, ActionResult } from "./define";
 import { moneyActions } from "./domains/money/actions";
 import { scheduleActions } from "./domains/schedule/actions";
 import { documentActions } from "./domains/documents/actions";
+import { customerActions } from "./domains/customers/actions";
 
 export type { ActionContext, ActionResult } from "./define";
 
@@ -10,6 +11,7 @@ const REGISTRY: Record<string, ActionHandler> = {
   ...moneyActions,
   ...scheduleActions,
   ...documentActions,
+  ...customerActions,
 };
 
 /**

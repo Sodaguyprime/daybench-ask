@@ -26,7 +26,14 @@ describe("streamAsk", () => {
     const [url, init] = fetcher.mock.calls[0];
     expect(url).toBe("/api/ask");
     expect(init?.method).toBe("POST");
-    expect(JSON.parse(String(init?.body))).toEqual({ question: "Who owes me?", context: "ctx" });
+    expect(JSON.parse(String(init?.body))).toEqual({ question: "Who owes me?", context: "ctx", turns: [] });
+  });
+
+  it("sends the earlier turns of the conversation, so a follow-up makes sense", async () => {
+    const fetcher = fakeFetch("root = Stack([])");
+    const turns = [{ question: "What's on tomorrow?", answer: 'root = Stack([DayTimeline("2026-12-15")])' }];
+    await streamAsk({ question: "And Friday?", context: "ctx", turns, onText: () => {}, fetcher });
+    expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body)).turns).toEqual(turns);
   });
 
   it("reports growing, unwrapped text as chunks arrive and returns the final answer", async () => {
@@ -49,6 +56,25 @@ describe("streamAsk", () => {
     const err = await streamAsk({ question: "q", context: "", onText: () => {}, fetcher: fakeFetch("", { status: 429 }) }).catch((e) => e);
     expect(err).toBeInstanceOf(AskError);
     expect(err.status).toBe(429);
+  });
+
+  // S1.3: the limits (S6.1) say why in the JSON body.
+  it.each([
+    [429, "visitor"],
+    [429, "cap"],
+    [503, "off"],
+  ])("reads the reason from a %i JSON body (%s)", async (status, reason) => {
+    const fetcher = vi.fn(async () => Response.json({ error: "Live answers are paused", reason }, { status }));
+    const err = await streamAsk({ question: "q", context: "", onText: () => {}, fetcher }).catch((e) => e);
+    expect(err).toMatchObject({ status, reason });
+  });
+
+  it("has no reason when the error body isn't JSON", async () => {
+    const fetcher = vi.fn(async () => new Response("<html>Bad gateway</html>", { status: 502 }));
+    const err = await streamAsk({ question: "q", context: "", onText: () => {}, fetcher }).catch((e) => e);
+    expect(err).toBeInstanceOf(AskError);
+    expect(err.status).toBe(502);
+    expect(err.reason).toBeUndefined();
   });
 
   it("stops reading and reports nothing more once aborted", async () => {

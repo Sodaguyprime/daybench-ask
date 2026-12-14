@@ -7,10 +7,18 @@ import type { TKey } from "@/lib/i18n";
 const CHIPS = ["ask.chip1", "ask.chip2", "ask.chip3", "ask.chip4", "ask.chip5", "ask.chip6"] as const satisfies readonly TKey[];
 
 /** Suggested questions under the home ask bar. Tapping one asks it. */
-export function SuggestionChips({ onAsk, disabled }: { onAsk: (q: string) => void; disabled?: boolean }) {
+export function SuggestionChips({
+  onAsk,
+  disabled,
+  align = "center",
+}: {
+  onAsk: (q: string) => void;
+  disabled?: boolean;
+  align?: "center" | "start";
+}) {
   const { t } = useFmt();
   return (
-    <ul aria-label={t("ask.suggestions")} className="flex flex-wrap justify-center gap-2">
+    <ul aria-label={t("ask.suggestions")} className={align === "center" ? "flex flex-wrap justify-center gap-2" : "flex flex-wrap gap-2"}>
       {CHIPS.map((key) => (
         <li key={key}>
           <button
