@@ -102,11 +102,11 @@ npm run prompt
 The `/api/ask` route can't import the library (react-lang needs client React), so the prompt is generated into `src/openui/system-prompt.generated.ts` (D28). `npm run dev` and `npm run build` do this for you; `npm test` fails if you forgot.
 
 ## 7. Check it live
-`npm run dev`, open `/ask-test`, and ask a question your rules cover. Check that the answer picks your component, the figures match the normal pages, and the action changes the store. Each question costs one of about 100 free calls a day on your key: don't loop.
+`npm run dev`, open Ask home (`/`), and ask a question your rules cover. Check that the answer picks your component, the figures match the normal pages, and the action changes the store. Each question costs one of about 100 free calls a day on your key: don't loop.
 
 ## Done checklist
 - [ ] Query and action tests written first and passing (`npm test`), undo included
 - [ ] Props are parameters and aliases, not data
 - [ ] Three registration lines, prompt regenerated
-- [ ] Tried live on `/ask-test`, at phone width too
+- [ ] Tried live on Ask home, at phone width too
 - [ ] Log entry says which components, actions and rules you added

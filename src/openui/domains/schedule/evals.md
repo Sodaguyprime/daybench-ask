@@ -1,6 +1,6 @@
 # Schedule evals
 
-Ask each on `/ask-test` (later Ask home) and check the screen. "Last run" is the latest result against the gateway.
+Ask each on Ask home (`/`) and check the screen. "Last run" is the latest result against the gateway.
 
 | # | Question | Expected screen | Last run (Dec 13) |
 |---|---|---|---|

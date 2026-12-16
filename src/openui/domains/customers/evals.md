@@ -1,6 +1,6 @@
 # Customers evals (S4)
 
-Ask on `/ask-test` or Home. Expected screen, and what the gateway returned on 2026-12-14 (demo data, free model).
+Ask on Ask home (`/`). Expected screen, and what the gateway returned on 2026-12-14 (demo data, free model).
 
 | # | Question | Expected | Got |
 |---|---|---|---|
