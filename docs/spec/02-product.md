@@ -78,7 +78,7 @@ Actions: `markDocumentRenewed` (asks for the new expiry date), `sendDocumentRemi
 
 - **Ask bar**: one line. Enter submits; Esc clears.
 - **Suggestion chips**: about 6 hand-picked questions across the four areas. These are served from **cached streams** (see `03-architecture.md`), so they're instant and cost nothing.
-- **Voice**: a mic button using the browser's Web Speech API, with live transcription into the bar, sent on pause. Hide the button where the browser doesn't support it (Firefox). English only for now.
+- ~~**Voice**~~: cut (D38).
 
 ## States the UI must handle
 

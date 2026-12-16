@@ -5,7 +5,7 @@
 | Time | On screen | Voice-over / caption |
 |---|---|---|
 | 0–5s | A cluttered dashboard, then a wipe to the Ask home | "Owners don't want dashboards. They want answers they can act on." |
-| 5–18s | Voice: "Who's free Thursday afternoon for an AC job?" The staff grid streams in; tap **Assign** | "Ask. Get the screen. Tap. Done." |
+| 5–18s | Typed: "Who's free Thursday afternoon for an AC job?" The staff grid streams in; tap **Assign** | "Ask. Get the screen. Tap. Done." |
 | 18–30s | "Who still owes me money?" The unpaid list appears; **Mark paid**; the profit chart ticks up | "Every tap changes real data." |
 | 30–40s | "Whose documents expire soon?" Tap **Remind**, and a WhatsApp message is prefilled | |
 | 40–50s | Open the normal Calendar page: the Thursday job is there | "It's a real app. The answers are just faster." |

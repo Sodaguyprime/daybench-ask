@@ -52,7 +52,7 @@ The base everything else stands on. Mostly one person, but 0.2 and S7.1 can run 
 - Toast with **Undo** for mutations.
 - **Done when:** asking, streaming, Back/Forward and the toasts all work on phone and desktop.
 
-### S1.2 · Voice input (can be split from 1.1, but must come after it)
+### S1.2 · Voice input (can be split from 1.1, but must come after it) · **Cut (D38)**
 **Owns:** `src/components/ask/voice-*`.
 - Mic button using the Web Speech API: live transcript in the bar, sent on pause, hidden when unsupported, with clear permission and error states.
 
