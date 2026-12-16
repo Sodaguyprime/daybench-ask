@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { findClash } from "@/lib/scheduling";
-import { defineHandler } from "../../define";
+import { translate } from "@/lib/i18n";
+import { defineHandler, fail } from "../../define";
 import { bookingPrice } from "./queries";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,17 +19,17 @@ export const customerActions = {
     }),
     run: (p, { store, today }) => {
       const customer = store.customer(p.customerId);
-      if (!customer) return { ok: false, error: "No such customer" };
+      if (!customer) return fail(store, "err.noCustomer");
       const service = store.service(p.serviceId);
-      if (!service?.active) return { ok: false, error: "No such service" };
-      if (p.employeeIds.some((id) => !store.employee(id))) return { ok: false, error: "No such staff member" };
-      if (p.date < today) return { ok: false, error: "That date has passed" };
+      if (!service?.active) return fail(store, "err.noService");
+      if (p.employeeIds.some((id) => !store.employee(id))) return fail(store, "err.noStaff");
+      if (p.date < today) return fail(store, "err.pastDay");
       const { dayStart, dayEnd } = store.settings;
-      if (p.startHour < dayStart || p.startHour + p.hours > dayEnd) return { ok: false, error: "Outside working hours" };
+      if (p.startHour < dayStart || p.startHour + p.hours > dayEnd) return fail(store, "err.outsideHours");
       const clash = findClash(store.bookings, p);
       if (clash) {
-        const who = clash.employeeId ? store.employee(clash.employeeId)?.name : "The team";
-        return { ok: false, error: `${who} is busy then` };
+        const who = (clash.employeeId && store.employee(clash.employeeId)?.name) || translate(store.settings.lang, "err.theTeam");
+        return fail(store, "err.busy", { who });
       }
       const [id] = store.addBookings([
         {
@@ -52,7 +53,7 @@ export const customerActions = {
     schema: z.object({ customerId: z.string(), note: z.string().trim().min(1).max(300) }),
     run: ({ customerId, note }, { store }) => {
       const customer = store.customer(customerId);
-      if (!customer) return { ok: false, error: "No such customer" };
+      if (!customer) return fail(store, "err.noCustomer");
       const old = customer.notes;
       store.updateCustomer(customerId, { notes: old ? `${old}\n${note}` : note });
       return { ok: true, undo: (ctx) => ctx.store.updateCustomer(customerId, { notes: old }) };

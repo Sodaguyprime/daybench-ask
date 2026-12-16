@@ -1,5 +1,6 @@
 import { daysUntil, docStatus, worstStatus } from "@/lib/documents";
 import { addDays, startOfWeek } from "@/lib/format";
+import { translate, type Lang } from "@/lib/i18n";
 import type { Booking, BusinessData, DocStatus, Employee, EmployeeDocument } from "@/lib/types";
 import { staffFor } from "../schedule/queries";
 
@@ -45,6 +46,6 @@ export function staffSummary(data: Data, alias: string, today: string): StaffSum
 }
 
 /** The WhatsApp message asking a staff member to renew a document. Takes text already formatted for the owner's language. */
-export function docReminderText(r: { name: string; document: string; when: string; business: string; expired?: boolean }): string {
-  return `Hi ${r.name}, your ${r.document} ${r.expired ? "expired" : "expires"} ${r.when}. Please renew it and send me the new copy. Thank you, ${r.business}`;
+export function docReminderText(lang: Lang, { expired, ...r }: { name: string; document: string; when: string; business: string; expired?: boolean }): string {
+  return translate(lang, expired ? "gen.docReminderExpired" : "gen.docReminder", r);
 }

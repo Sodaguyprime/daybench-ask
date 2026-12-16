@@ -54,6 +54,13 @@ describe("publish and view", () => {
     expect(body.services[0].days[0]).toEqual({ date: "2026-12-15", full: false, starts: [8, 9, 10] });
   });
 
+  it("shows the page in the owner's language, English when the link doesn't say", async () => {
+    await publish({ db, token: TOKEN, ownerKey: KEY, body: { snapshot: snapshot(), ack: [] } });
+    expect((await view({ db, token: TOKEN, today: TODAY })).body).toMatchObject({ lang: "en" });
+    await publish({ db, token: TOKEN, ownerKey: KEY, body: { snapshot: snapshot({ lang: "ar" }), ack: [] } });
+    expect((await view({ db, token: TOKEN, today: TODAY })).body).toMatchObject({ lang: "ar" });
+  });
+
   it("404s an unknown or malformed token", async () => {
     expect((await view({ db, token: TOKEN, today: TODAY })).status).toBe(404);
     expect((await view({ db, token: "../etc", today: TODAY })).status).toBe(404);
@@ -72,6 +79,12 @@ describe("book", () => {
     expect(req).toMatchObject({ serviceId: "v1", date: "2026-12-15", startHour: 8, hours: 2, name: "Pat Lee" });
     const page = (await view({ db, token: TOKEN, today: TODAY })).body as { services: { days: { starts: number[] }[] }[] };
     expect(page.services[0].days[0].starts).toEqual([10]);
+  });
+
+  it("says why it refused with a code the page can put in its own language", async () => {
+    await doBook(request());
+    expect((await doBook(request(), "v-2")).body).toMatchObject({ code: "taken" });
+    expect((await doBook({ nope: true }, "v-2")).body).toMatchObject({ code: "details" });
   });
 
   it("refuses a time that isn't open", async () => {

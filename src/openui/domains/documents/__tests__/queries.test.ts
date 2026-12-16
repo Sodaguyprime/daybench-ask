@@ -57,8 +57,14 @@ describe("staffSummary", () => {
 
 describe("docReminderText", () => {
   it("names the person, the document and when it expires", () => {
-    expect(docReminderText({ name: "Ravi Patel", document: "Visa", when: "in 9 days", business: "Brightside Home Services" })).toBe(
+    expect(docReminderText("en", { name: "Ravi Patel", document: "Visa", when: "in 9 days", business: "Brightside Home Services" })).toBe(
       "Hi Ravi Patel, your Visa expires in 9 days. Please renew it and send me the new copy. Thank you, Brightside Home Services",
+    );
+  });
+
+  it("is written in Arabic when the app is, and says when it already expired", () => {
+    expect(docReminderText("ar", { name: "رافي باتيل", document: "التأشيرة", when: "منذ 5 أيام", business: "برايتسايد", expired: true })).toBe(
+      "مرحباً رافي باتيل، انتهت صلاحية وثيقتك (التأشيرة) منذ 5 أيام. يُرجى تجديدها وإرسال النسخة الجديدة. شكراً لك، برايتسايد",
     );
   });
 });

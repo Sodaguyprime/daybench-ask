@@ -9,8 +9,12 @@ import { fromAmountInput, today } from "@/lib/format";
 import { EXPENSE_CATEGORIES } from "@/lib/money";
 import { useStore } from "@/lib/store";
 import type { PaymentMethod } from "@/lib/types";
-import { useFmt } from "@/lib/use-fmt";
+import type { TKey } from "@/lib/i18n";
+import { useFmt, type Fmt } from "@/lib/use-fmt";
 import { expenseBreakdown, incomeSeries, matchCategory, profitSummary, reminderText, unpaidJobs, type Owing } from "./queries";
+
+/** An expense category in the app language (the cat.* keys; one the owner made up shows as typed). */
+const catName = (fmt: Fmt, category: string) => fmt.t(`cat.${category}` as TKey);
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const CARD = "rounded-xl border border-line bg-white";
@@ -33,17 +37,17 @@ export const ProfitSummary = defineComponent({
     const store = useStore();
     const fmt = useFmt();
     const s = profitSummary(store, props.from, props.to);
-    if (!s) return <Problem text="Couldn't read those dates." />;
+    if (!s) return <Problem text={fmt.t("gen.badDates")} />;
     const ratio = s.target > 0 ? s.income / s.target : 0;
     const rows: [string, number][] = [
-      ["Income", s.income],
-      ["Expenses", s.expenses],
-      ["Profit", s.profit],
+      [fmt.t("gen.income"), s.income],
+      [fmt.t("gen.expenses"), s.expenses],
+      [fmt.t("gen.profit"), s.profit],
     ];
     return (
-      <section className={cx(CARD, "flex flex-col gap-4 p-4 sm:p-5")} aria-label="Profit summary">
+      <section className={cx(CARD, "flex flex-col gap-4 p-4 sm:p-5")} aria-label={fmt.t("gen.profitSummary")}>
         <p className="text-sm text-muted">
-          {fmt.date(props.from)} – {fmt.date(props.to)} · {fmt.n(s.jobs)} jobs done
+          {fmt.date(props.from)} – {fmt.date(props.to)} · {fmt.t("gen.jobsDone", { n: s.jobs })}
         </p>
         <dl className="grid gap-3 sm:grid-cols-3">
           {rows.map(([label, value]) => (
@@ -55,12 +59,12 @@ export const ProfitSummary = defineComponent({
         </dl>
         <div>
           <div className="flex justify-between text-sm">
-            <span>Income against target</span>
+            <span>{fmt.t("gen.vsTarget")}</span>
             <span className="num">
-              {fmt.percent(ratio)} of {fmt.moneyText(s.target)}
+              {fmt.t("gen.ofTarget", { pct: fmt.percent(ratio), target: fmt.moneyText(s.target) })}
             </span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Income against target">
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={fmt.t("gen.vsTarget")}>
             <div className="h-full rounded-full bg-navy" style={{ width: `${Math.min(100, ratio * 100)}%` }} />
           </div>
         </div>
@@ -78,16 +82,16 @@ export const IncomeChart = defineComponent({
     const store = useStore();
     const fmt = useFmt();
     const s = incomeSeries(store, props.period, props.date, today());
-    if (!s) return <Problem text="Couldn't chart that period." />;
+    if (!s) return <Problem text={fmt.t("gen.badPeriod")} />;
     const diff = s.total - s.prevTotal;
     const ongoing = s.points.some((p) => p.value === null) || s.points.at(-1)?.key === today();
     return (
-      <section className={cx(CARD, "p-4 sm:p-5")} aria-label="Income">
-        <p className="text-sm text-muted">{ongoing ? "Income so far" : "Income"}</p>
+      <section className={cx(CARD, "p-4 sm:p-5")} aria-label={fmt.t("gen.income")}>
+        <p className="text-sm text-muted">{fmt.t(ongoing ? "gen.incomeSoFar" : "gen.income")}</p>
         <p className="num font-display text-2xl font-bold tracking-tight">{fmt.moneyText(s.total)}</p>
         <p className="num mt-1 text-sm text-muted">
-          {diff >= 0 ? `${fmt.moneyText(diff)} more` : `${fmt.moneyText(-diff)} less`} than the {props.period} before
-          {ongoing && " at this point"}
+          {fmt.t(`gen.${diff >= 0 ? "more" : "less"}.${props.period}`, { amount: fmt.moneyText(Math.abs(diff)) })}
+          {ongoing && ` ${fmt.t("gen.atThisPoint")}`}
         </p>
         <div className="mt-4">
           <Chart data={s.points} period={props.period} />
@@ -112,35 +116,37 @@ function LogExpenseForm({ category, onDone }: { category: string | null; onDone:
       onSubmit={(e) => {
         e.preventDefault();
         if (!(amount > 0)) return;
-        trigger(`Log ${fmt.moneyText(amount)} for ${cat}`, undefined, { type: "logExpense", params: { category: cat, amount, date, note } });
+        trigger(fmt.t("gen.logMsg", { amount: fmt.moneyText(amount), category: catName(fmt, cat) }), undefined, { type: "logExpense", params: { category: cat, amount, date, note } });
         onDone();
       }}
     >
       <label className="flex flex-col gap-1 text-sm">
-        Category
+        {fmt.t("mo.category")}
         <select className={INPUT} value={cat} onChange={(e) => setCat(e.target.value)}>
           {[...new Set([...EXPENSE_CATEGORIES, ...store.expenses.map((x) => x.category)])].map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c} value={c}>
+              {catName(fmt, c)}
+            </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Amount
+        {fmt.t("gen.amount")}
         <input className={cx(INPUT, "num w-28")} inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)} required />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Date
+        {fmt.t("mo.date")}
         <input type="date" className={INPUT} value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Note
+        {fmt.t("gen.note")}
         <input className={INPUT} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       <button type="submit" className={PRIMARY} disabled={!(amount > 0)}>
-        Save
+        {fmt.t("gen.save")}
       </button>
       <button type="button" className={SECONDARY} onClick={onDone}>
-        Cancel
+        {fmt.t("common.cancel")}
       </button>
     </form>
   );
@@ -156,20 +162,20 @@ export const ExpenseBreakdown = defineComponent({
     const fmt = useFmt();
     const [logging, setLogging] = useState(false);
     const b = expenseBreakdown(store, props.from, props.to, props.category);
-    if (!b) return <Problem text="Couldn't read those dates or that category." />;
+    if (!b) return <Problem text={fmt.t("gen.badCategory")} />;
     const focus = props.category == null ? null : matchCategory(store, props.category);
     const focusTotal = focus ? (b.categories.find((c) => c.category === focus)?.amount ?? 0) : null;
     return (
-      <section className={cx(CARD, "flex flex-col gap-4 p-4 sm:p-5")} aria-label="Expenses">
+      <section className={cx(CARD, "flex flex-col gap-4 p-4 sm:p-5")} aria-label={fmt.t("gen.expenses")}>
         <div>
           <p className="text-sm text-muted">
-            {focus ?? "All expenses"} · {fmt.date(props.from)} – {fmt.date(props.to)}
+            {focus ? catName(fmt, focus) : fmt.t("gen.allExpenses")} · {fmt.date(props.from)} – {fmt.date(props.to)}
           </p>
           <p className="num font-display text-2xl font-bold tracking-tight">{fmt.moneyText(focusTotal ?? b.total)}</p>
         </div>
         {b.entries ? (
           b.entries.length === 0 ? (
-            <p className="text-sm text-muted">Nothing spent on {focus} in that time.</p>
+            <p className="text-sm text-muted">{fmt.t("gen.nothingOn", { category: catName(fmt, focus ?? "") })}</p>
           ) : (
             <ul className="divide-y divide-line">
               {b.entries.map((e) => (
@@ -184,13 +190,13 @@ export const ExpenseBreakdown = defineComponent({
             </ul>
           )
         ) : b.categories.length === 0 ? (
-          <p className="text-sm text-muted">No expenses in that time.</p>
+          <p className="text-sm text-muted">{fmt.t("gen.noExpenses")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {b.categories.map((c) => (
               <li key={c.category} className="text-sm">
                 <div className="flex justify-between gap-3">
-                  <span>{c.category}</span>
+                  <span>{catName(fmt, c.category)}</span>
                   <span className="num">{fmt.moneyText(c.amount)}</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface" aria-hidden>
@@ -204,7 +210,7 @@ export const ExpenseBreakdown = defineComponent({
           <LogExpenseForm category={focus} onDone={() => setLogging(false)} />
         ) : (
           <button type="button" className={cx(SECONDARY, "w-fit")} onClick={() => setLogging(true)}>
-            Log expense
+            {fmt.t("gen.logExpense")}
           </button>
         )}
       </section>
@@ -230,29 +236,29 @@ function PayForm({ row, onDone }: { row: Owing; onDone: () => void }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
-        trigger(`Record ${fmt.moneyText(amount)} from ${name}`, undefined, { type: "markPaid", params: { bookingId: row.booking.id, amount, method } });
+        trigger(fmt.t("gen.recordMsg", { amount: fmt.moneyText(amount), name }), undefined, { type: "markPaid", params: { bookingId: row.booking.id, amount, method } });
         onDone();
       }}
     >
       <label className="flex flex-col gap-1 text-sm">
-        Amount
+        {fmt.t("gen.amount")}
         <input className={cx(INPUT, "num w-28")} inputMode="decimal" placeholder={fmt.number(row.owed)} value={amountText} onChange={(e) => setAmountText(e.target.value)} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Method
+        {fmt.t("gen.method")}
         <select className={INPUT} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
           {METHODS.map((m) => (
             <option key={m} value={m}>
-              {m[0].toUpperCase() + m.slice(1)}
+              {fmt.t(`method.${m}`)}
             </option>
           ))}
         </select>
       </label>
       <button type="submit" className={PRIMARY} disabled={!valid}>
-        Save
+        {fmt.t("gen.save")}
       </button>
       <button type="button" className={SECONDARY} onClick={onDone}>
-        Cancel
+        {fmt.t("common.cancel")}
       </button>
     </form>
   );
@@ -268,7 +274,7 @@ export const UnpaidList = defineComponent({
     const trigger = useTriggerAction();
     const [open, setOpen] = useState<string | null>(null);
     const owing = unpaidJobs(store);
-    if (owing.length === 0) return <p className={cx(CARD, "p-5 text-muted")}>Everyone has paid.</p>;
+    if (owing.length === 0) return <p className={cx(CARD, "p-5 text-muted")}>{fmt.t("gen.allPaid")}</p>;
     return (
       <ul className={cx(CARD, "divide-y divide-line")}>
         {owing.map((row) => {
@@ -276,7 +282,7 @@ export const UnpaidList = defineComponent({
           const customer = store.customer(b.customerId);
           const name = customer?.name ?? "—";
           const service = store.service(b.serviceId)?.name ?? "";
-          const text = reminderText({ customer: name, amount: fmt.moneyText(row.owed), service, date: fmt.date(b.date), business: store.settings.businessName });
+          const text = reminderText(store.settings.lang, { customer: name, amount: fmt.moneyText(row.owed), service, date: fmt.date(b.date), business: store.settings.businessName });
           const link = customer ? whatsappLink(customer.phone, store.settings.currency, text) : null;
           return (
             <li key={b.id} className="px-4 py-3">
@@ -285,16 +291,16 @@ export const UnpaidList = defineComponent({
                   <p className="truncate font-medium">{name}</p>
                   <p className="text-sm text-muted">
                     {fmt.date(b.date)} · {service}
-                    {row.paid > 0 && ` · ${fmt.moneyText(row.paid)} paid`}
+                    {row.paid > 0 && ` · ${fmt.t("gen.partPaid", { amount: fmt.moneyText(row.paid) })}`}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="num font-medium">{fmt.moneyText(row.owed)}</span>
-                  <button type="button" className={PRIMARY} onClick={() => trigger(`Mark ${name} paid`, undefined, { type: "markPaid", params: { bookingId: b.id } })}>
-                    Mark paid
+                  <button type="button" className={PRIMARY} onClick={() => trigger(fmt.t("gen.markPaidMsg", { name }), undefined, { type: "markPaid", params: { bookingId: b.id } })}>
+                    {fmt.t("gen.markPaid")}
                   </button>
                   <button type="button" className={SECONDARY} aria-expanded={open === b.id} onClick={() => setOpen(open === b.id ? null : b.id)}>
-                    Other amount
+                    {fmt.t("gen.otherAmount")}
                   </button>
                   {link && (
                     <button
@@ -302,10 +308,10 @@ export const UnpaidList = defineComponent({
                       className={SECONDARY}
                       onClick={() => {
                         window.open(link, "_blank", "noopener");
-                        trigger(`Send ${name} a reminder`, undefined, { type: "sendPaymentReminder", params: { bookingId: b.id } });
+                        trigger(fmt.t("gen.sendReminderMsg", { name }), undefined, { type: "sendPaymentReminder", params: { bookingId: b.id } });
                       }}
                     >
-                      Send reminder
+                      {fmt.t("gen.sendReminder")}
                     </button>
                   )}
                 </div>

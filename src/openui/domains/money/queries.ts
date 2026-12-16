@@ -1,4 +1,5 @@
 import { addDays, daysInMonth, monthKey } from "@/lib/format";
+import { translate, type Lang } from "@/lib/i18n";
 import { EXPENSE_CATEGORIES, periodBuckets, rangeTotals, type Period } from "@/lib/money";
 import type { Baisa, Booking, BusinessData, Expense } from "@/lib/types";
 import { isIsoDate } from "../core/queries";
@@ -82,6 +83,6 @@ export function unpaidJobs(data: Pick<Data, "bookings" | "payments">): Owing[] {
 }
 
 /** The WhatsApp message for a payment reminder. Takes text already formatted for the owner's language. */
-export function reminderText(r: { customer: string; amount: string; service: string; date: string; business: string }): string {
-  return `Hi ${r.customer}, a friendly reminder that ${r.amount} is still due for ${r.service} on ${r.date}. Thank you, ${r.business}`;
+export function reminderText(lang: Lang, r: { customer: string; amount: string; service: string; date: string; business: string }): string {
+  return translate(lang, "gen.payReminder", r);
 }

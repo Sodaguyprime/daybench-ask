@@ -72,4 +72,10 @@ describe("dispatch", () => {
     const { ctx } = fakeStore();
     expect(dispatch("deleteEverything", {}, ctx)).toEqual({ ok: false, error: "Unknown action: deleteEverything" });
   });
+
+  it("explains a refusal in the app's language", () => {
+    const { store, ctx } = fakeStore();
+    store.settings = { ...store.settings, lang: "ar" };
+    expect(dispatch("markPaid", { bookingId: "nope" }, ctx)).toEqual({ ok: false, error: "لا يوجد هذا الحجز" });
+  });
 });

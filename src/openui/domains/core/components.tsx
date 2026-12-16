@@ -42,7 +42,7 @@ export const Stat = defineComponent({
         <p className="text-sm text-muted">{props.label}</p>
         <p className="num mt-2 font-display text-2xl font-bold tracking-tight">{value === null ? "—" : fmt.moneyText(value)}</p>
         <p className="mt-1 text-xs text-muted">
-          {value === null ? "Couldn't read those dates" : `${fmt.date(props.from)} – ${fmt.date(props.to)}`}
+          {value === null ? fmt.t("gen.badDatesShort") : `${fmt.date(props.from)} – ${fmt.date(props.to)}`}
         </p>
       </div>
     );

@@ -64,6 +64,11 @@ describe("buildSnapshot", () => {
     expect(s.services.map((x) => x.name)).toEqual(data.services.filter((x) => x.active).map((x) => x.name));
   });
 
+  it("tells the page which language the owner uses", () => {
+    expect(buildSnapshot(data, "2026-12-14").lang).toBe("en");
+    expect(buildSnapshot({ ...data, settings: { ...data.settings, lang: "ar" } }, "2026-12-14").lang).toBe("ar");
+  });
+
   it("counts only live bookings from today on", () => {
     const s = buildSnapshot(data, "2026-12-14");
     const live = data.bookings.filter((b) => b.status !== "cancelled" && b.date >= "2026-12-14");

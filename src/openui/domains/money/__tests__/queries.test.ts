@@ -101,7 +101,12 @@ describe("unpaidJobs", () => {
 
 describe("reminderText", () => {
   it("names the customer, the amount, the job and the business, and nothing else", () => {
-    const text = reminderText({ customer: "Owen Carter", amount: "$195.00", service: "Handyman", date: "Fri, Dec 11", business: "Brightside Home Services" });
+    const text = reminderText("en", { customer: "Owen Carter", amount: "$195.00", service: "Handyman", date: "Fri, Dec 11", business: "Brightside Home Services" });
     expect(text).toBe("Hi Owen Carter, a friendly reminder that $195.00 is still due for Handyman on Fri, Dec 11. Thank you, Brightside Home Services");
+  });
+
+  it("is written in Arabic when the app is", () => {
+    const text = reminderText("ar", { customer: "أوين كارتر", amount: "195.00 US$", service: "فني صيانة عامة", date: "الجمعة 11 ديسمبر", business: "برايتسايد" });
+    expect(text).toBe("مرحباً أوين كارتر، نذكّرك بلطف بأن مبلغ 195.00 US$ لا يزال مستحقاً مقابل فني صيانة عامة بتاريخ الجمعة 11 ديسمبر. شكراً لك، برايتسايد");
   });
 });
