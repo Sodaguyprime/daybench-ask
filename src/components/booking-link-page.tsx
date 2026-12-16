@@ -8,6 +8,9 @@ import { CalendarCheck, Loader2 } from "lucide-react";
 import type { DaySlots, PublicService } from "@/lib/booking-link";
 import { parseDate } from "@/lib/format";
 import { localeFor, translate, type Lang, type TKey } from "@/lib/i18n";
+import { DEFAULT_BRAND_COLOR } from "@/lib/color";
+import { applyBrand } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 import { Button, Field, Input, Textarea, cx } from "./ui";
 
 type Page = { businessName: string; brandColor: string; lang?: Lang; services: (PublicService & { days: DaySlots[] })[] };
@@ -59,6 +62,8 @@ function Choice({ on, disabled, onClick, children, className }: { on: boolean; d
 }
 
 export function BookingPage({ token }: { token: string }) {
+  // Follows the visitor's system theme (and flips with it), like the dashboard.
+  useTheme();
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState<TKey | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -85,7 +90,7 @@ export function BookingPage({ token }: { token: string }) {
 
   // The business's colour drives the primary buttons, as in the dashboard.
   useEffect(() => {
-    if (page) document.documentElement.style.setProperty("--brand", page.brandColor);
+    if (page) applyBrand(page.brandColor, DEFAULT_BRAND_COLOR);
   }, [page]);
 
   const lang: Lang = page?.lang ?? "en";

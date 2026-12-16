@@ -39,7 +39,7 @@ export function Toast({ toast, onClose }: { toast: ToastMsg | null; onClose: () 
       {toast && (
         <div
           className={cx(
-            "pointer-events-auto flex min-h-12 max-w-md animate-enter items-center gap-3 rounded-full py-1.5 ps-5 pe-1.5 text-sm shadow-pop",
+            "pointer-events-auto flex min-h-12 max-w-md animate-enter items-center gap-3 rounded-card py-1.5 ps-5 pe-1.5 text-sm shadow-pop",
             toast.ok ? "bg-ink text-white" : "border border-ink bg-white text-ink",
           )}
         >

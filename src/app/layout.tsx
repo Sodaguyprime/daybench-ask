@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, IBM_Plex_Sans_Arabic, Newsreader } from "next/font/google";
 import { APP_NAME } from "@/lib/brand";
+import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // The three fonts from docs/spec/BRAND.md.
@@ -33,14 +34,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fcf9f7",
+  // Phone browser bar matches the page; the theme script repoints it when the owner picks a theme.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
   // Lets the bottom tab bar sit above the iPhone home indicator.
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${hanken.variable} ${newsreader.variable} ${arabic.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the head script sets data-theme before React hydrates.
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${hanken.variable} ${newsreader.variable} ${arabic.variable} h-full antialiased`}>
+      <head>
+        {/* Before first paint, so a dark page never flashes light (Next docs: preventing flash before hydration). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         {children}
       </body>

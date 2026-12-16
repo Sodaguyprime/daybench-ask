@@ -7,6 +7,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { loadDemo, resetDemo, saveDemo } from "./demo";
 import { localizeDemo } from "./demo-i18n";
 import { today } from "./format";
+import { DEFAULT_BRAND_COLOR } from "./color";
+import { applyBrand } from "./theme";
 import type { Booking, BusinessData, Customer, Employee, EmployeeDocument, Expense, Payment, PaymentState, Service, Settings } from "./types";
 
 // Language and currency are also kept on their own, so they survive a demo reset.
@@ -60,9 +62,9 @@ function useStoreValue(initial: Data) {
     writePrefs(settings);
   }, [settings]);
 
-  // Brand colour re-themes the whole UI through the --navy token.
+  // Brand colour re-themes the primary buttons and active nav; CSS adjusts it per theme.
   useEffect(() => {
-    document.documentElement.style.setProperty("--brand", settings.brandColor);
+    applyBrand(settings.brandColor, DEFAULT_BRAND_COLOR);
   }, [settings.brandColor]);
 
   /** Picked files (photos, logo, documents) live only for this visit, as object URLs. */

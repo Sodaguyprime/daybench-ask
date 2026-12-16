@@ -74,7 +74,7 @@ export default function CustomersPage() {
         ) : rows.length === 0 ? (
           <Empty title={t("cu.emptyTitle")} text={t("cu.emptyText")} />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-card">
             <table className="w-full text-sm">
               <thead className="border-b border-line text-xs tracking-wide text-muted uppercase">
                 <tr>

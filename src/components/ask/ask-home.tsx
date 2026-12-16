@@ -74,9 +74,9 @@ export function AskHome() {
             <AskBar onAsk={onAsk} big />
             <SuggestionChips onAsk={onChip} />
           </div>
-          {/* Today's glance sits on the schedule pastel panel, with a flat white card inside (BRAND.md, Area panels). */}
-          <section aria-labelledby="today-glance" className="mt-6 animate-rise rounded-panel bg-sched p-4 [animation-delay:80ms] sm:p-8 md:p-10">
-            <h2 id="today-glance" className="mb-4 px-1 font-display text-2xl leading-tight tracking-[-0.02em] sm:mb-6 md:text-[1.75rem]">
+          {/* Today's glance: one white card floating on the page (no pastel panel, no border), so it stands out on its own. */}
+          <section aria-labelledby="today-glance" className="mt-6 animate-rise rounded-panel bg-white shadow-lift [animation-delay:80ms]">
+            <h2 id="today-glance" className="px-5 pt-5 font-display text-2xl leading-tight tracking-[-0.02em] sm:px-6 sm:pt-6 md:text-[1.75rem]">
               {t("ask.today")}
             </h2>
             <ScheduleGlance onOpen={setOpenId} flat />

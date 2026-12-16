@@ -8,6 +8,8 @@ import { BrandMark } from "@/components/app-shell";
 import { downloadCsv } from "@/lib/export";
 import { CURRENCIES, fromAmountInput, toAmountInput, today } from "@/lib/format";
 import { useFmt } from "@/lib/use-fmt";
+import type { ThemePref } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 import type { CurrencyCode, Numerals, Service } from "@/lib/types";
 import { Money } from "@/components/money";
 import { BookingLinkSettings } from "@/components/booking-link-settings";
@@ -20,6 +22,7 @@ const SUNDAY = new Date(2026, 10, 8);
 
 export default function SettingsPage() {
   const store = useStore();
+  const theme = useTheme();
   const f = useFmt();
   const { t } = f;
   const s = store.settings;
@@ -159,6 +162,24 @@ export default function SettingsPage() {
                   options={[
                     { value: "en", label: "English" },
                     { value: "ar", label: "العربية" },
+                  ]}
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <p id="theme-label" className="text-sm font-medium">
+                    {t("st.theme")}
+                  </p>
+                  <p className="text-sm text-muted">{t("st.themeHint")}</p>
+                </div>
+                <Tabs<ThemePref>
+                  labelledBy="theme-label"
+                  value={theme.pref}
+                  onChange={theme.setPref}
+                  options={[
+                    { value: "system", label: t("theme.system") },
+                    { value: "light", label: t("theme.light") },
+                    { value: "dark", label: t("theme.dark") },
                   ]}
                 />
               </div>

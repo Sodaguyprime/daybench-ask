@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeft,
   CalendarDays,
   ClipboardList,
   Home,
   IdCard,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
   Settings,
   Sparkles,
+  Sun,
   Users,
   Wallet,
 } from "lucide-react";
@@ -21,6 +24,7 @@ import { useFmt } from "@/lib/use-fmt";
 import type { TKey } from "@/lib/i18n";
 import { initials } from "@/lib/format";
 import { useSidebar } from "@/lib/sidebar";
+import { useTheme } from "@/lib/use-theme";
 import { cx } from "./ui";
 
 const NAV = [
@@ -57,6 +61,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const logoUrl = store.fileUrl(settings.logoPath);
   const { t } = useFmt();
   const [collapsed, setCollapsed] = useSidebar();
+  const { theme, setPref } = useTheme();
+  // One tap flips to the other theme; Settings also offers "match my device".
+  const flipTheme = () => setPref(theme === "dark" ? "light" : "dark");
+  const themeLabel = t(theme === "dark" ? "theme.toLight" : "theme.toDark");
+  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  // Pages outside the tab bar: where the phone back arrow leads.
+  const up = path.startsWith("/settings/") ? "/settings" : path.startsWith("/settings") ? "/" : null;
   // The calendar is a 7-column grid: let it use the whole width instead of the reading-width cap.
   const wide = path.startsWith("/calendar");
 
@@ -112,6 +123,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
           <button
             type="button"
+            onClick={flipTheme}
+            title={collapsed ? themeLabel : undefined}
+            className={cx(SIDE_ITEM, "text-start text-muted hover:bg-fill hover:text-ink", collapsed && "justify-center px-0")}
+          >
+            <ThemeIcon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+            <span className={cx("truncate", collapsed && "sr-only")}>{themeLabel}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setCollapsed(!collapsed)}
             aria-expanded={!collapsed}
             title={collapsed ? t("nav.expand") : undefined}
@@ -130,12 +150,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile top bar: sits on the page, no rule under it. */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-page/90 px-4 backdrop-blur md:hidden">
         <span className="flex min-w-0 items-center gap-2.5">
+          {/* Settings isn't in the tab bar, so give it a way back on phones. */}
+          {up && (
+            <Link href={up} aria-label={t("common.back")} className="-ms-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-fill">
+              <ArrowLeft className="size-5 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+            </Link>
+          )}
           <BrandMark name={settings.businessName} logoUrl={logoUrl} />
           <span className="truncate font-display text-lg">{settings.businessName}</span>
         </span>
-        <Link href="/settings" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-full hover:bg-fill">
-          <Settings className="size-5" strokeWidth={1.5} />
-        </Link>
+        <span className="-me-2 flex shrink-0 items-center">
+          <button type="button" onClick={flipTheme} aria-label={themeLabel} className="grid size-11 place-items-center rounded-full hover:bg-fill">
+            <ThemeIcon className="size-5" strokeWidth={1.5} aria-hidden />
+          </button>
+          <Link href="/settings" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-full hover:bg-fill">
+            <Settings className="size-5" strokeWidth={1.5} aria-hidden />
+          </Link>
+        </span>
       </header>
 
       <main className={cx("mx-auto w-full min-w-0 flex-1 px-4 pt-4 pb-32 md:px-8 md:pt-8 md:pb-12", wide ? "max-w-[1600px]" : "max-w-[1120px]")}>

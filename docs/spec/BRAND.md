@@ -19,7 +19,7 @@ We take Craft's *system*, not its page: no Craft logo, copy, illustrations, text
 Plain, short, friendly. Speak like a helpful manager, not software: "Ravi's free Thursday morning", not "1 resource available". Use sentence case everywhere and no exclamation marks. Numbers are exact (from the store, never written by the model).
 
 ## Colour tokens
-Light theme only (Craft is light, 64% `#fcf9f7`).
+Light is the default (Craft is light, 64% `#fcf9f7`). A dark theme mirrors every role; see **Dark theme** below (D40).
 
 | Token | Hex | Use | Source |
 |---|---|---|---|
@@ -47,6 +47,23 @@ Light theme only (Craft is light, 64% `#fcf9f7`).
 **Staff colours** on the calendar cycle through the five panels in the order sched, money, cust, docs, alert.
 
 **Brand colour from Settings:** it maps to `--brand`, default `--ink`. It recolours only the primary button and the active nav item, the same places Craft puts its black.
+
+## Dark theme
+Craft has no dark theme, so these values are **derived from the light roles** (same roles, warm darks instead of cool greys), not taken from a reference. Contrast figures are computed with the WCAG formula in `src/lib/color.ts`. Set on `<html data-theme="dark">` by a head script before first paint. The owner picks Device, Light or Dark in Settings, or flips it from the moon/sun button (mobile top bar, desktop sidebar). The choice is kept in this browser (`daybench-ask:theme`), apart from the business data. Tokens live in `globals.css` under `:root[data-theme="dark"]`; `dark:` utilities follow the same attribute.
+
+| Token | Dark value | Why |
+|---|---|---|
+| `--page` | `#151413` | Warm near-black; also the phone browser bar |
+| `--surface` | `#201e1c` | One step up from page, so cards separate without borders |
+| `--ink` | `#f2efea` | Warm off-white, 16:1 on page, 14.5:1 on surface |
+| `--ink-soft` | `#cdc8c2` | |
+| `--muted` | `#a8a29b` | 6.6:1 on surface, 7.3:1 on page |
+| `--line` / `--line-strong` / `--fill` | white @10% / 16% / 7% | The light values, inverted |
+| `--brand` | custom colour mixed 45% into ink | `text-white` maps to surface, so text on brand turns dark; the lightened fill keeps it at 5.6:1 or more for every preset |
+| `--scrim` | black @60% (light: @40%) | Dialog backdrop; never ink, which turns light |
+| Area panels | sched `#2a3a5e`, money `#24452f`, cust `#4d3527`, docs `#4a4220`, alert `#4a2a45` | Deep versions of the same hues: ink text on them is 8.8:1 (docs) to 10.7:1 (alert). Tints mix 45% into surface; `-deep` rings get lighter (`#8fa8e6`, `#5f9f72`, `#c9a088`, `#b8ab6a`) |
+
+The brand colour from Settings is set as `--brand-custom` (left unset for the default ink); CSS derives `--brand` per theme. Shadows stay black: on dark, the surface step does the lifting.
 
 ## Type
 Three fonts (the limit). Craft's own fonts are licensed (Untitled Sans and Untitled Serif by Klim), so we use the closest free matches.
@@ -83,6 +100,7 @@ Money and counts keep `.num` (tabular numerals) in Hanken.
 | pill | 9999px | Primary buttons, nav bar, avatars | Craft buttons, nav |
 | `--shadow-soft` | `0 3px 10px rgb(0 0 0/.08), 0 20px 40px rgb(0 0 0/.05)` | Cards that float on the page | Craft card shadow |
 | `--shadow-bar` | `0 4px 16px rgb(0 0 0/.08)` | Floating nav, ask bar | Craft nav pill |
+| `--shadow-lift` | `0 2px 6px rgb(0 0 0/.12), 0 12px 28px rgb(0 0 0/.1)` | Suggestion chips and Home's glance card: a darker float so they pop off the page | D43 |
 | `--shadow-pop` | `0 12px 12px 2px rgb(0 0 0/.1), 0 2px 4px -1px rgb(0 0 0/.06)` | Menus, popovers | Craft popover |
 
 Rule: a card gets **either** a shadow **or** a border, not both (Craft cards on page use shadow; cards on a pastel panel use neither).
@@ -91,7 +109,7 @@ Rule: a card gets **either** a shadow **or** a border, not both (Craft cards on 
 Keep Daybench's layout and breakpoints. These are the rearrangements:
 - **Floating pill bar.** The desktop top bar becomes a white pill (`--shadow-bar`) floating 16px from the top, inset from the page edges. The sidebar stays and collapses as before (Craft nav).
 - **Ask bar.** On Home, the ask bar sits in a white pill with `--shadow-bar`, and the suggestion chips sit under it as `--radius-control` tinted buttons (Craft "Start Building" buttons).
-- **Area panels.** Home groups each area's cards on its pastel panel (`--radius-panel`, 40–48px padding), with white inner cards (`--radius-card`, no shadow) (Craft "Imagine" panel).
+- **Area panels.** Home groups each area's cards on its pastel panel (`--radius-panel`, 40–48px padding), with white inner cards (`--radius-card`, no shadow) (Craft "Imagine" panel). Exception (D42): Home's "Today at a glance" is a single white card with `--shadow-lift`, no pastel panel.
 - **Mobile.** The bottom tab bar becomes a floating white pill (`--shadow-bar`) above the safe area. Tab labels are 12px.
 - Content max width is 1120px. Card padding is 24px (16px on phone).
 - RTL: logical properties only (`ms-`/`me-`/`ps-`/`pe-`, `start`/`end`). Never `left`/`right`.
@@ -101,7 +119,7 @@ Keep Daybench's layout and breakpoints. These are the rearrangements:
 |---|---|---|
 | Primary button | `--brand` fill, white text, pill, 16px/500, `min-h-11`, 24px x-padding | Craft "Try Craft Free" |
 | Secondary button | White @40% on pastel / `--surface` on page, ink text, pill, `--shadow-soft` | Craft "Learn more", "Continue on web" |
-| Chip button (suggestions) | `--{area}` fill, ink 14px/600, `--radius-control`, `min-h-11` | Craft "Blog Publisher" buttons |
+| Chip button (suggestions) | Solid `--chip-{area}` fill: deeper shades of the area hues (sched `#3f68c4`, money `#2b7a44`, cust `#e8935f`, docs `#f2c641`), text `--chip-{area}-ink` white or black, whichever reads better (5.3:1 or more), 14px/600, `--shadow-lift`, `--radius-control`, `min-h-11`. Same in both themes | D43 (was the pale `--{area}` fill with ink text, Craft "Blog Publisher" buttons) |
 | Card | `--surface`, `--radius-card`, 24px padding, `--shadow-soft` on page | Craft inner cards |
 | Card header | Icon (20px, line, ink) + `body` at 500 | Craft "MCP connections" |
 | Input | `--surface`, 1px `--line-strong`, `--radius-control`, `min-h-11`, placeholder `--muted` | Craft border tokens |
@@ -140,7 +158,7 @@ No photos or illustrations. The product UI *is* the imagery: answer screens, car
 - [ ] Nothing under 12px; controls ≥ 44px
 - [ ] Card has shadow **or** border, not both
 - [ ] Serif only for display/title/accent
-- [ ] Checked at phone width and in Arabic (RTL)
+- [ ] Checked at phone width, in Arabic (RTL) and in dark mode
 - [ ] Reduced-motion variant for anything that moves
 
 ## Where things live

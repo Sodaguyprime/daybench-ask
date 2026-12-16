@@ -183,7 +183,7 @@ export default function CalendarPage() {
                         title={[c?.name, when, crew.join(t("common.listComma"))].filter(Boolean).join("\n")}
                         className={cx(
                           // Lines never shrink: a short job clips at the bottom instead of drawing lines over each other.
-                          "press absolute flex flex-col justify-start overflow-hidden rounded-block py-1 text-start text-xs ring-1 ring-inset hover:brightness-95 *:shrink-0",
+                          "press absolute flex flex-col justify-start overflow-hidden rounded-block py-1 text-start text-xs ring-1 ring-inset hover:brightness-95 dark:hover:brightness-125 *:shrink-0",
                           compact ? "px-1" : "px-2",
                           tone.ring,
                           done ? cx(tone.tint, "text-ink-soft") : cx(tone.fill, "text-ink"),

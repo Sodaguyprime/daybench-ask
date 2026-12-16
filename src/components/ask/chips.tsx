@@ -3,8 +3,9 @@
 import { useFmt } from "@/lib/use-fmt";
 import { CHIP_KEYS } from "@/openui/cache/chips";
 
-// Each chip wears its area's pastel (BRAND.md, Chip button).
-const AREA_FILL = { sched: "bg-sched", money: "bg-money", cust: "bg-cust", docs: "bg-docs" } as const;
+// Each chip is a solid, deeper shade of its area's hue with white or black text, whichever reads better (D43).
+const AREA_FILL = { sched: "sched", money: "money", cust: "cust", docs: "docs" } as const;
+const fill = (area: string) => ({ backgroundColor: `var(--chip-${area})`, color: `var(--chip-${area}-ink)` });
 
 // Each chip's area. The six keys come from the recordings' list (src/openui/cache, S6.2), so
 // every chip on screen has a recorded answer: change one, re-record.
@@ -36,7 +37,8 @@ export function SuggestionChips({
             type="button"
             disabled={disabled}
             onClick={() => onAsk(t(key))}
-            className={`press min-h-11 rounded-control px-4 text-sm font-semibold text-ink hover:brightness-95 disabled:opacity-50 ${AREA_FILL[AREA[key]]}`}
+            style={fill(AREA_FILL[AREA[key]])}
+            className="press min-h-11 rounded-control px-4 text-sm font-semibold shadow-lift hover:shadow-pop hover:brightness-105 disabled:opacity-50"
           >
             {t(key)}
           </button>

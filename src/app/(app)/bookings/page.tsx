@@ -93,7 +93,7 @@ export default function BookingsPage() {
             <Empty title={t("bk.emptyTitle")} text={t("bk.emptyText")} />
           )
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-card">
             <table className="w-full text-sm">
               <thead className="border-b border-line text-start text-xs tracking-wide text-muted uppercase">
                 <tr>

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the app's own theme switch (html[data-theme]), not only the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
   Design tokens from docs/spec/BRAND.md (Craft anchor, Daybridge easing).
   Every value here has its source in BRAND.md: add it there first.
@@ -17,8 +20,10 @@
   --line-strong: rgb(0 0 0 / 0.12);
   --fill: rgb(0 0 0 / 0.06);
 
-  --brand: var(--ink);
-  --brand-hover: color-mix(in srgb, var(--brand) 82%, white);
+  /* Settings' brand colour arrives as --brand-custom (unset = the default ink). */
+  --brand: var(--brand-custom, var(--ink));
+  /* Hover blends towards the page, so it works in both themes. */
+  --brand-hover: color-mix(in srgb, var(--brand) 82%, var(--page));
   --brand-50: color-mix(in srgb, var(--brand) 6%, var(--surface));
   --brand-100: color-mix(in srgb, var(--brand) 12%, var(--surface));
   --brand-300: color-mix(in srgb, var(--brand) 35%, var(--surface));
@@ -39,6 +44,64 @@
   --alert: #f5e2f2;
   --alert-tint: #f5e2f2;
   --alert-deep: #fe7b76;
+
+  /*
+    Suggestion chips (D43): deeper shades of the area hues, solid, with white or black text,
+    whichever reads better (all 5.3:1 or more). Same in both themes: mid-tones hold up on either page.
+  */
+  --chip-sched: #3f68c4;
+  --chip-sched-ink: #ffffff;
+  --chip-money: #2b7a44;
+  --chip-money-ink: #ffffff;
+  --chip-cust: #e8935f;
+  --chip-cust-ink: #030302;
+  --chip-docs: #f2c641;
+  --chip-docs-ink: #030302;
+
+  /* Dialog backdrop: always a black veil, never the ink colour (ink turns light in dark mode). */
+  --scrim: rgb(0 0 0 / 0.4);
+  color-scheme: light;
+}
+
+/*
+  Dark theme (BRAND.md, Dark theme). Set on <html data-theme="dark"> before first paint by the
+  head script in layout.tsx; "system" resolves there from prefers-color-scheme.
+  Same roles, warm darks instead of cool greys, so it still reads as the café-table notebook.
+  `text-white` maps to --surface, so text on ink and brand fills flips to dark with it: that's why
+  the brand fill is lightened here rather than kept dark.
+*/
+:root[data-theme="dark"] {
+  --page: #151413;
+  --surface: #201e1c;
+  --ink: #f2efea;
+  --ink-soft: #cdc8c2;
+  --muted: #a8a29b;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fill: rgb(255 255 255 / 0.07);
+
+  /* A custom brand colour is mixed towards ink so dark text on it keeps 4.5:1 (presets land 5.6:1 or more). */
+  --brand: color-mix(in srgb, var(--brand-custom, var(--ink)) 45%, var(--ink));
+
+  /* Area panels become deep versions of the same hues: light ink text on them is 8.8:1 or more. */
+  --sched: #2a3a5e;
+  --sched-tint: color-mix(in srgb, #2a3a5e 45%, var(--surface));
+  --sched-deep: #8fa8e6;
+  --money: #24452f;
+  --money-tint: color-mix(in srgb, #24452f 45%, var(--surface));
+  --money-deep: #5f9f72;
+  --cust: #4d3527;
+  --cust-tint: color-mix(in srgb, #4d3527 45%, var(--surface));
+  --cust-deep: #c9a088;
+  --docs: #4a4220;
+  --docs-tint: color-mix(in srgb, #4a4220 45%, var(--surface));
+  --docs-deep: #b8ab6a;
+  --alert: #4a2a45;
+  --alert-tint: #3a2437;
+  --alert-deep: #fe7b76;
+
+  --scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -49,6 +112,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-scrim: var(--scrim);
   /* Neutral fill: hover on white, tags, segmented controls. */
   --color-fill: var(--fill);
   /* `surface` in class names is the soft fill under cards and on hover: the page tone. */
@@ -102,6 +166,8 @@
 
   --shadow-soft: 0 3px 10px rgb(0 0 0 / 0.08), 0 20px 40px rgb(0 0 0 / 0.05);
   --shadow-bar: 0 4px 16px rgb(0 0 0 / 0.08);
+  /* A darker float for things that must pop off the page: suggestion chips, Home's glance card (D43). */
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.1);
   --shadow-pop: 0 12px 12px 2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
   --shadow-lg: 0 12px 12px 2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
   --shadow-xl: 0 12px 12px 2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);

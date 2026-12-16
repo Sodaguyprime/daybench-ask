@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, TriangleAlert, X } from "lucide-react";
 import type { BookingStatus, DocStatus, PaymentState } from "@/lib/types";
 import { useFmt } from "@/lib/use-fmt";
 
@@ -193,27 +194,36 @@ export function Modal({
     };
   }, [open]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-ink/40 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+  // Portalled to <body>: the page wrapper's entrance animation makes a stacking context, and inside it
+  // even z-50 painted under the floating tab bar and top bar, hiding a sheet's buttons on phones.
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-scrim sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cx(
-          "flex max-h-[92vh] w-full animate-sheet flex-col overflow-hidden bg-white shadow-pop",
+          // dvh, not vh: on phones vh includes the browser toolbar, which would hide the sheet's last row.
+          "flex max-h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] w-full animate-sheet flex-col overflow-hidden bg-white shadow-pop sm:max-h-[92dvh]",
           side ? "rounded-t-card sm:m-3 sm:ms-auto sm:h-[calc(100%-1.5rem)] sm:max-h-none sm:max-w-md sm:rounded-card" : cx("rounded-t-card sm:rounded-card", wide ? "sm:max-w-2xl" : "sm:max-w-lg"),
         )}
       >
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 className="font-display text-2xl leading-tight">{title}</h2>
-          <button type="button" onClick={onClose} aria-label={t("common.close")} className="-me-2 grid size-11 place-items-center rounded-full hover:bg-fill">
-            <X className="size-5" />
+        <div className="flex items-center gap-1 border-b border-line py-3 ps-2 pe-4 sm:justify-between sm:py-4 sm:ps-6">
+          {/* Phones: a back arrow at the start, where people look for it on a full-height sheet. */}
+          <button type="button" onClick={onClose} aria-label={t("common.back")} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-fill sm:hidden">
+            <ArrowLeft className="size-5 rtl:-scale-x-100" aria-hidden />
+          </button>
+          <h2 className="min-w-0 font-display text-2xl leading-tight">{title}</h2>
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="-me-2 hidden size-11 shrink-0 place-items-center rounded-full hover:bg-fill sm:grid">
+            <X className="size-5" aria-hidden />
           </button>
         </div>
-        <div className="overflow-y-auto p-6">{children}</div>
+        {/* Bottom padding clears the iPhone home indicator so the last buttons stay tappable. */}
+        <div className="overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -265,6 +275,8 @@ export function Empty({ title, text, action }: { title: string; text: string; ac
   );
 }
 
+const TAB_COLS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" };
+
 /** A segmented control: pick one of a few options. */
 export function Tabs<T extends string>({
   value,
@@ -278,7 +290,14 @@ export function Tabs<T extends string>({
   labelledBy?: string;
 }) {
   return (
-    <div role="group" aria-labelledby={labelledBy} className="inline-flex flex-wrap gap-1 rounded-full bg-fill p-1">
+    // Card corners, not a full pill: when the options wrap onto a second row a pill-shaped track
+    // cuts through the end options' highlight. 24px track + 4px padding keeps the 22px pills concentric.
+    // Phones get an even grid (two per row past three options), so nothing wraps unevenly.
+    <div
+      role="group"
+      aria-labelledby={labelledBy}
+      className={cx("grid w-full gap-1 rounded-card bg-fill p-1 sm:inline-flex sm:w-auto sm:flex-wrap", options.length >= 4 ? "grid-cols-2" : TAB_COLS[options.length])}
+    >
       {options.map((o) => (
         <button
           type="button"
@@ -286,8 +305,8 @@ export function Tabs<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            "press min-h-11 rounded-full px-4 text-sm font-medium",
-            value === o.value ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink",
+            "press min-h-11 min-w-0 rounded-full px-4 text-sm font-medium",
+            value === o.value ? "bg-white text-ink shadow-sm dark:bg-line-strong" : "text-muted hover:text-ink",
           )}
         >
           {o.label}

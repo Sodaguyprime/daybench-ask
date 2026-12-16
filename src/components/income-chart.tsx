@@ -2,7 +2,6 @@
 
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useFmt } from "@/lib/use-fmt";
-import { useStore } from "@/lib/store";
 import type { Period } from "@/lib/money";
 import { Money } from "./money";
 
@@ -17,7 +16,8 @@ export function IncomeChart({ data, period }: { data: Point[]; period: Period })
   const f = useFmt();
   const rtl = f.dir === "rtl";
   // SVG presentation attributes cannot read CSS variables, so pass the brand colour directly.
-  const NAVY = useStore().settings.brandColor;
+  // The theme-resolved brand fill, so the line stays visible in dark mode (BRAND.md, Dark theme).
+  const NAVY = "var(--brand)";
 
   const tick = (key: string) =>
     period === "year"
