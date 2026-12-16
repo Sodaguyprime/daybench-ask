@@ -93,8 +93,8 @@ let counter: Counter | null = null;
 /** Upstash when its env vars are set, otherwise the in-memory counter (with a warning in production). */
 export function getCounter(): Counter {
   if (counter) return counter;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL; // KV_* = names the Vercel Marketplace integration sets
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   if (url && token) return (counter = upstashCounter(url, token));
   if (process.env.NODE_ENV === "production") console.warn("[limits] Upstash is not set; using an in-memory counter");
   return (counter = memoryCounter());

@@ -223,8 +223,8 @@ let db: BookingDb | null = null;
 /** Upstash when its env vars are set (same ones as S6.1), otherwise in memory. */
 export function getBookingDb(): BookingDb {
   if (db) return db;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL; // KV_* = names the Vercel Marketplace integration sets
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   if (url && token) return (db = upstashDb(url, token));
   if (process.env.NODE_ENV === "production") console.warn("[book] Upstash is not set; booking links live in memory only");
   return (db = memoryDb());
