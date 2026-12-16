@@ -136,6 +136,16 @@ README with a GIF, record and edit the video, publish the post, submit the form.
 
 ---
 
+## S11 · Landing page with a live demo (added Dec 16, planned for Dec 17)
+
+**Needs:** S6.2, S7.5, S8.1. **Owns:** the landing route and `src/components/landing/`.
+- The shared link opens on a short landing page whose hero *is* the demo: an ask box with the six chips, each streaming its cached answer in place (free, works with `ASK_LIVE=0`). Below it, how it works (ask → screen → tap → data changes) and **Open the full app**.
+- Follows `BRAND.md`; no mock screenshots.
+- **Open before starting:** routing. Either the landing takes `/` and the app moves under `/app` (every nav link changes), or the app stays at `/` and the landing lives at `/welcome` (the shared link must be `/welcome`). Leaning `/` + `/app`; count the nav links first.
+- Before any code: ask Ammar which design skills to use (global CLAUDE.md, "Building Websites").
+
+---
+
 ## S9 · After the hackathon
 - WhatsApp channel (`@openuidev/channels`, Meta Cloud API)
 - Arabic demo and RTL pass on generated screens
