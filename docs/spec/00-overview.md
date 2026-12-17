@@ -4,6 +4,8 @@
 
 Small service-business owners don't want dashboards; they want answers they can act on. **Daybench Ask** turns each question into the right screen: a staff grid you can assign from, a profit chart with the unpaid jobs underneath, or a list of expiring documents with **Remind** buttons. Every tap changes real data.
 
+**OpenUI on both sides:** the owner asks and gets a working screen; the customer asks on the booking link and gets a booking screen (S12, D44).
+
 ## The hackathon: Burn The Chat (OpenUI buildathon)
 
 | | |

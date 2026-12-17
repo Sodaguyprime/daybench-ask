@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import type { DaySlots } from "../booking-link";
+import { closestTimes, matchTimes } from "../booking-ask";
+
+// 2026-12-17 is a Thursday.
+const days: DaySlots[] = [
+  { date: "2026-12-16", full: false, starts: [8, 11] }, // Wed
+  { date: "2026-12-17", full: false, starts: [8, 9, 14] }, // Thu: 11 is taken
+  { date: "2026-12-18", full: true, starts: [] }, // Fri: full
+  { date: "2026-12-21", full: false, starts: [11, 12] }, // Mon
+];
+
+describe("closestTimes", () => {
+  it("puts the wished time first when it is open", () => {
+    expect(closestTimes(days, { date: "2026-12-16", hour: 11 }, 3)[0]).toEqual({ date: "2026-12-16", startHour: 11 });
+  });
+
+  it("offers the nearest open times on the calendar when the wish is taken, nearest first", () => {
+    expect(closestTimes(days, { date: "2026-12-17", hour: 11 }, 3)).toEqual([
+      { date: "2026-12-17", startHour: 9 },
+      { date: "2026-12-17", startHour: 8 },
+      { date: "2026-12-17", startHour: 14 },
+    ]);
+  });
+
+  it("breaks a tie with the earlier time", () => {
+    // 8 and 14 are both 3 hours from 11.
+    const tie: DaySlots[] = [{ date: "2026-12-17", full: false, starts: [8, 14] }];
+    expect(closestTimes(tie, { date: "2026-12-17", hour: 11 }, 2)).toEqual([
+      { date: "2026-12-17", startHour: 8 },
+      { date: "2026-12-17", startHour: 14 },
+    ]);
+  });
+
+  it("returns nothing when no day has an open time", () => {
+    expect(closestTimes([{ date: "2026-12-18", full: true, starts: [] }], { date: "2026-12-18", hour: 9 }, 3)).toEqual([]);
+  });
+});
+
+describe("matchTimes", () => {
+  it("keeps only open times inside the hour window, and drops days left empty", () => {
+    // Mornings: starts from 8 up to (not including) 12.
+    expect(matchTimes(days, { fromHour: 8, toHour: 12 })).toEqual([
+      { date: "2026-12-16", full: false, starts: [8, 11] },
+      { date: "2026-12-17", full: false, starts: [8, 9] },
+      { date: "2026-12-21", full: false, starts: [11] },
+    ]);
+  });
+
+  it("keeps only the dates in range and the weekdays asked for", () => {
+    expect(matchTimes(days, { from: "2026-12-17", to: "2026-12-31" }).map((d) => d.date)).toEqual(["2026-12-17", "2026-12-21"]);
+    // 1 = Monday.
+    expect(matchTimes(days, { weekdays: [1] }).map((d) => d.date)).toEqual(["2026-12-21"]);
+  });
+
+  it("returns every open day when nothing narrows it", () => {
+    expect(matchTimes(days, {}).map((d) => d.date)).toEqual(["2026-12-16", "2026-12-17", "2026-12-21"]);
+  });
+});

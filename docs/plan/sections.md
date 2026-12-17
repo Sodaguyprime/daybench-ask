@@ -146,8 +146,34 @@ README with a GIF, record and edit the video, publish the post, submit the form.
 
 ---
 
+## S12 · Customer ask box on the booking page (added Dec 17)
+
+**Pitch:** OpenUI on both sides: the owner asks and gets a working screen, the customer asks and gets a booking screen.
+
+**Needs:** S10 (and S8 on `s8-optimizations`, PR #34, since this branch stacks on it). **Owns:** `src/lib/booking-ask.ts`, `src/openui/booking/`, `src/app/api/book/[token]/ask/`, `src/components/booking-ask*.tsx`, plus small marked additions to `booking-link-page.tsx`, `i18n.ts` and `scripts/build-prompt.ts`.
+
+The customer types what suits them ("I'm free next Thursday 11 to 12, AC service") and the model picks the screen. It only passes parameters (service alias, date, hour); components compute times from the page's live open slots, and tapping a time fills the existing booking form, so `book()` still checks every booking on the server.
+
+| Customer types | Screen |
+|---|---|
+| A time that's open | `ConfirmSlot`: that exact time, one tap fills the form |
+| A time that's taken | `ClosestTimes`: the nearest open times to the wish, each tappable |
+| A range ("any morning this week", "weekends only") | `OpenTimes`: only matching open times, grouped by day |
+| An unclear service | `PickService` and the times for the chosen one |
+| Nothing fits | `NoMatch`: says so, offers the next opening and the normal picker |
+
+- **S12.1 · Time logic (tested).** Pure functions in `src/lib/booking-ask.ts`: `matchTimes`, `closestTimes`, `bookingContext` (the model's context, built from the public page only).
+- **S12.2 · Server (tested).** `POST /api/book/<token>/ask`: context built on the server from the live snapshot (never sent by the browser), its own system prompt, the S6.1 limits with a separate per-visitor count and the shared daily cap.
+- **S12.3 · Customer library (browser-checked).** The components above, their rules, `evals.md`, and the box on the booking page. Same sitting as S12.2's prompt.
+- **S12.4 · Edges and Arabic.** Limit and error states fall back to the normal picker; Arabic strings and RTL; example chips under the box.
+- Voice stays cut (D38).
+- Seams (agreed Dec 17): `matchTimes`, `closestTimes` and `bookingContext` (pure), and the `askBooking` handler on an in-memory db with a fake streamer.
+
+---
+
 ## S9 · After the hackathon
-- WhatsApp channel (`@openuidev/channels`, Meta Cloud API)
+- WhatsApp channel (`@openuidev/channels`, Meta Cloud API), including WhatsApp booking for GCC customers
+- Email inbox link: the agent reads the owner's booking emails, spots likely bookings, and offers them as online bookings (nice to have; feasibility not checked)
 - Arabic demo and RTL pass on generated screens
 - Pinning screens to Home
 
