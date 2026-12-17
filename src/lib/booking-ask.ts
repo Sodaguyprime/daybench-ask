@@ -8,15 +8,30 @@ export type OpenTime = { date: string; startHour: number };
 
 const dayNumber = (iso: string) => Math.round(parseDate(iso).getTime() / 86_400_000);
 
+/** A day away counts like this many hours away: someone free at 11 prefers 11 tomorrow to 4 pm today. */
+const DAY_WEIGHT = 3;
+/** At most this many suggestions from one day, so the list spans nearby days. */
+const PER_DAY = 2;
+
 /**
- * The open times nearest a wished slot on the calendar (hours apart), nearest first, at most `n`.
- * The wish itself comes first when it is open. A tie goes to the earlier time.
+ * The open times nearest a wished slot, nearest first, at most `n` (at most 2 a day).
+ * Distance is hours apart on the clock plus 3 per day apart. The wish itself comes first
+ * when it is open. A tie goes to the earlier time.
  */
 export function closestTimes(days: DaySlots[], wish: { date: string; hour: number }, n: number): OpenTime[] {
-  const wishAt = dayNumber(wish.date) * 24 + wish.hour;
+  const wishDay = dayNumber(wish.date);
+  const perDay = new Map<string, number>();
   return days
-    .flatMap((d) => d.starts.map((startHour) => ({ date: d.date, startHour, at: dayNumber(d.date) * 24 + startHour })))
-    .sort((a, b) => Math.abs(a.at - wishAt) - Math.abs(b.at - wishAt) || a.at - b.at)
+    .flatMap((d) => {
+      const day = dayNumber(d.date);
+      return d.starts.map((startHour) => ({ date: d.date, startHour, at: day * 24 + startHour, score: Math.abs(day - wishDay) * DAY_WEIGHT + Math.abs(startHour - wish.hour) }));
+    })
+    .sort((a, b) => a.score - b.score || a.at - b.at)
+    .filter((x) => {
+      const taken = perDay.get(x.date) ?? 0;
+      perDay.set(x.date, taken + 1);
+      return taken < PER_DAY;
+    })
     .slice(0, n)
     .map(({ date, startHour }) => ({ date, startHour }));
 }

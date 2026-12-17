@@ -15,11 +15,26 @@ describe("closestTimes", () => {
     expect(closestTimes(days, { date: "2026-12-16", hour: 11 }, 3)[0]).toEqual({ date: "2026-12-16", startHour: 11 });
   });
 
-  it("offers the nearest open times on the calendar when the wish is taken, nearest first", () => {
+  it("offers the nearest open times when the wish is taken: a day away counts like 3 hours, at most 2 a day", () => {
+    // Thu 9 is 2 away; Wed 11, Thu 8 and Thu 14 are each 3 away (earlier first), and Thu already has two.
     expect(closestTimes(days, { date: "2026-12-17", hour: 11 }, 3)).toEqual([
       { date: "2026-12-17", startHour: 9 },
+      { date: "2026-12-16", startHour: 11 },
       { date: "2026-12-17", startHour: 8 },
-      { date: "2026-12-17", startHour: 14 },
+    ]);
+  });
+
+  it("offers about the wished hour on nearby days rather than a whole day of other hours", () => {
+    const week: DaySlots[] = [
+      { date: "2026-12-18", full: false, starts: [9, 10, 11, 12, 13, 14, 15] }, // Fri
+      { date: "2026-12-21", full: false, starts: [8, 9, 10, 11, 12, 13, 14, 15] }, // Mon
+    ];
+    // Saturday 11 when weekends are closed.
+    expect(closestTimes(week, { date: "2026-12-19", hour: 11 }, 4)).toEqual([
+      { date: "2026-12-18", startHour: 11 },
+      { date: "2026-12-18", startHour: 10 },
+      { date: "2026-12-21", startHour: 11 },
+      { date: "2026-12-21", startHour: 10 },
     ]);
   });
 
