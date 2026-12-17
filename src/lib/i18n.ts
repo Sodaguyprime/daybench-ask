@@ -625,6 +625,22 @@ const en = {
   "bpg.err.taken": "That time was just taken. Please pick another.",
   "bpg.err.paused": "Bookings are paused. Please try later.",
   "bpg.err.unavailable": "Booking is unavailable right now. Please try again soon.",
+  // S12 · the customer ask box
+  "bpg.ask.label": "Or just tell us when you're free",
+  "bpg.ask.placeholder": "e.g. I'm free next Thursday 11 to 12",
+  "bpg.ask.send": "Ask",
+  "bpg.ask.ex1": "Any morning this week?",
+  "bpg.ask.ex2": "I'm free next Thursday from 11 to 12",
+  "bpg.ask.ex3": "Weekends only, after 2pm",
+  "bpg.ask.writing": "Looking at open times…",
+  "bpg.ask.paused": "Typed questions are paused right now. You can still pick a time below.",
+  "bpg.ask.failed": "We couldn't answer that just now. You can still pick a time below.",
+  "bpg.ask.unknownService": "We couldn't tell which service that was. Pick one below.",
+  "bpg.ask.closestTo": "Closest open times to {date} at {time} for {service}",
+  "bpg.ask.isOpen": "That time is open",
+  "bpg.ask.noneInRange": "Nothing open then for {service}. The closest times:",
+  "bpg.ask.openFor": "Open times for {service}",
+  "bpg.ask.nextOpen": "Next open times for {service}",
 } satisfies Record<string, Entry>;
 
 export type TKey = keyof typeof en;
@@ -1246,6 +1262,22 @@ const ar: Record<TKey, Entry> = {
   "bpg.err.taken": "تم حجز هذا الوقت للتو. يُرجى اختيار وقت آخر.",
   "bpg.err.paused": "الحجوزات متوقفة مؤقتاً. يُرجى المحاولة لاحقاً.",
   "bpg.err.unavailable": "الحجز غير متاح الآن. يُرجى المحاولة بعد قليل.",
+  // S12 · the customer ask box
+  "bpg.ask.label": "أو أخبرنا متى تكون متفرغاً",
+  "bpg.ask.placeholder": "مثلاً: أنا متفرغ الخميس القادم من 11 إلى 12",
+  "bpg.ask.send": "اسأل",
+  "bpg.ask.ex1": "هل يوجد وقت صباحي هذا الأسبوع؟",
+  "bpg.ask.ex2": "أنا متفرغ الخميس القادم من 11 إلى 12",
+  "bpg.ask.ex3": "عطلة نهاية الأسبوع فقط، بعد الساعة 2 ظهراً",
+  "bpg.ask.writing": "نبحث عن الأوقات المتاحة…",
+  "bpg.ask.paused": "الأسئلة المكتوبة متوقفة حالياً. لا يزال بإمكانك اختيار وقت من الأسفل.",
+  "bpg.ask.failed": "تعذّر الرد الآن. لا يزال بإمكانك اختيار وقت من الأسفل.",
+  "bpg.ask.unknownService": "لم نتمكن من معرفة الخدمة المقصودة. اختر واحدة من الأسفل.",
+  "bpg.ask.closestTo": "أقرب الأوقات المتاحة إلى {date} الساعة {time} لخدمة {service}",
+  "bpg.ask.isOpen": "هذا الوقت متاح",
+  "bpg.ask.noneInRange": "لا توجد أوقات متاحة حينها لخدمة {service}. أقرب الأوقات:",
+  "bpg.ask.openFor": "الأوقات المتاحة لخدمة {service}",
+  "bpg.ask.nextOpen": "أقرب الأوقات المتاحة لخدمة {service}",
 };
 
 export type Lang = "en" | "ar";

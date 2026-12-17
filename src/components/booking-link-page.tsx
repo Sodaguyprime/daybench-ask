@@ -3,7 +3,7 @@
 // S10: what a customer sees on a shared booking link. Pick a service, a day and a time,
 // leave a name and phone, done. It speaks the owner's app language, which the owner's
 // browser publishes with the link (D37); English until the page knows it, or for older links.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarCheck, Loader2 } from "lucide-react";
 import type { DaySlots, PublicService } from "@/lib/booking-link";
 import { parseDate } from "@/lib/format";
@@ -12,6 +12,8 @@ import { DEFAULT_BRAND_COLOR } from "@/lib/color";
 import { applyBrand } from "@/lib/theme";
 import { useTheme } from "@/lib/use-theme";
 import { Button, Field, Input, Textarea, cx } from "./ui";
+// S12 · the customer ask box
+import { BookingAsk, type Pick } from "./booking-ask";
 
 type Page = { businessName: string; brandColor: string; lang?: Lang; services: (PublicService & { days: DaySlots[] })[] };
 type Done = { service: string; date: string; startHour: number };
@@ -73,6 +75,9 @@ export function BookingPage({ token }: { token: string }) {
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<TKey | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  // S12: a time picked from the ask box scrolls to the form once it shows.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [picked, setPicked] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/book/${encodeURIComponent(token)}`, { cache: "no-store" }).catch(() => null);
@@ -102,6 +107,17 @@ export function BookingPage({ token }: { token: string }) {
   }, [lang]);
 
   const service = page?.services.find((s) => s.id === serviceId) ?? null;
+
+  const pick = (p: Pick) => {
+    setServiceId(p.serviceId);
+    setDate(p.date);
+    setStart(p.startHour);
+    setNotice(null);
+    setPicked((n) => n + 1);
+  };
+  useEffect(() => {
+    if (picked) formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [picked]);
   const days = service?.days ?? [];
   const day = days.find((d) => d.date === date) ?? null;
 
@@ -175,6 +191,9 @@ export function BookingPage({ token }: { token: string }) {
               </h1>
             </header>
 
+            {/* S12 · the customer ask box */}
+            <BookingAsk token={token} page={page} labels={{ t, dayLabel, timeLabel }} onPick={pick} />
+
             <section aria-labelledby="pick-service" className="animate-rise rounded-panel bg-sched p-4 sm:p-8">
               <h2 id="pick-service" className="text-sm font-medium">
                 {t("bpg.step1")}
@@ -235,7 +254,7 @@ export function BookingPage({ token }: { token: string }) {
             </section>
 
             {service && date && start !== null && (
-              <form onSubmit={submit} className="animate-rise flex flex-col gap-4 rounded-card bg-white p-4 shadow-soft sm:p-6">
+              <form ref={formRef} onSubmit={submit} className="animate-rise flex flex-col gap-4 rounded-card bg-white p-4 shadow-soft sm:p-6">
                 <p className="text-sm text-muted">
                   {t("bpg.summary", { service: service.name, date: dayLabel(date, { weekday: "long", month: "short", day: "numeric" }), time: timeLabel(start) })}
                 </p>

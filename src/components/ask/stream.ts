@@ -26,6 +26,7 @@ export async function streamAsk({
   onText,
   signal,
   fetcher = fetch,
+  url = "/api/ask",
 }: {
   question: string;
   context: string;
@@ -34,8 +35,10 @@ export async function streamAsk({
   onText: (text: string) => void;
   signal?: AbortSignal;
   fetcher?: Fetcher;
+  /** S12: the booking page's ask box posts to /api/book/<token>/ask. */
+  url?: string;
 }): Promise<string> {
-  const res = await fetcher("/api/ask", {
+  const res = await fetcher(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, context, turns }),
