@@ -163,8 +163,8 @@ The customer types what suits them ("I'm free next Thursday 11 to 12, AC service
 | Nothing fits | `NoMatch`: says so, offers the next opening and the normal picker |
 
 - **S12.1 · Time logic (tested).** Pure functions in `src/lib/booking-ask.ts`: `matchTimes`, `closestTimes`, `bookingContext` (the model's context, built from the public page only).
-- **S12.2 · Server (tested).** `POST /api/book/<token>/ask`: context built on the server from the live snapshot (never sent by the browser), its own system prompt, the S6.1 limits with a separate per-visitor count and the shared daily cap.
-- **S12.3 · Customer library (browser-checked).** The components above, their rules, `evals.md`, and the box on the booking page. Same sitting as S12.2's prompt.
+- **S12.2 · Server (tested).** `askBooking` in `src/server/booking-ask.ts`: context built on the server from the live page (never sent by the browser), the S6.1 limits with a separate per-visitor count and the shared daily cap.
+- **S12.3 · Customer library (browser-checked).** The components above, their rules, `evals.md`, the generated booking system prompt, the thin `POST /api/book/<token>/ask` route (it needs that prompt), and the box on the booking page.
 - **S12.4 · Edges and Arabic.** Limit and error states fall back to the normal picker; Arabic strings and RTL; example chips under the box.
 - Voice stays cut (D38).
 - Seams (agreed Dec 17): `matchTimes`, `closestTimes` and `bookingContext` (pure), and the `askBooking` handler on an in-memory db with a fake streamer.
