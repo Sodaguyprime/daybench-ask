@@ -1,6 +1,6 @@
 // The customer ask box on the booking page (S12). Pure functions shared by the browser and the server.
 // The model only names a service, a date and an hour; these work out the real open times.
-import type { DaySlots } from "./booking-link";
+import type { DaySlots, PublicService } from "./booking-link";
 import { parseDate } from "./format";
 
 /** One open time a customer can tap. */
@@ -30,4 +30,36 @@ export function matchTimes(days: DaySlots[], f: TimeFilter): DaySlots[] {
     .filter((d) => (!f.from || d.date >= f.from) && (!f.to || d.date <= f.to) && (!f.weekdays?.length || f.weekdays.includes(parseDate(d.date).getDay())))
     .map((d) => ({ ...d, starts: d.starts.filter((h) => (f.fromHour === undefined || h >= f.fromHour) && (f.toHour === undefined || h < f.toHour)) }))
     .filter((d) => d.starts.length > 0);
+}
+
+/** What `GET /api/book/<token>` returns: the business and each service's open times. Nothing private. */
+export type PublicPage = { businessName: string; lang?: "en" | "ar"; services: (PublicService & { days: DaySlots[] })[] };
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const weekday = (iso: string) => WEEKDAYS[parseDate(iso).getDay()];
+
+/** Start hours with runs of whole hours folded: [8, 9, 10, 12] → "8-10,12". */
+function hourRuns(starts: number[]): string {
+  const runs: number[][] = [];
+  for (const h of starts) {
+    const last = runs.at(-1);
+    if (last && h === last[last.length - 1] + 1) last.push(h);
+    else runs.push([h]);
+  }
+  return runs.map((r) => (r.length > 1 ? `${r[0]}-${r[r.length - 1]}` : `${r[0]}`)).join(",");
+}
+
+/**
+ * The model's whole view of the business (S12): today, the services under short aliases
+ * (v1, v2… by their order on the page) and each one's open start hours per day.
+ * Built on the server from the public page, so it holds nothing the page doesn't show.
+ */
+export function bookingContext(page: PublicPage, today: string): string {
+  const lines = [`today: ${today} (${weekday(today)})`, `business: ${page.businessName}`, `lang: ${page.lang ?? "en"}`, "services:"];
+  page.services.forEach((s, i) => lines.push(`v${i + 1} ${s.name} (${s.hours}h)`));
+  lines.push("open start hours (24h clock) by service and day:");
+  page.services.forEach((s, i) => {
+    for (const d of s.days) lines.push(`v${i + 1} ${weekday(d.date).slice(0, 3)} ${d.date}: ${d.full ? "full" : hourRuns(d.starts)}`);
+  });
+  return lines.join("\n");
 }

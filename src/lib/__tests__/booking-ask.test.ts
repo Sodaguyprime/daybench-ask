@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DaySlots } from "../booking-link";
-import { closestTimes, matchTimes } from "../booking-ask";
+import { bookingContext, closestTimes, matchTimes, type PublicPage } from "../booking-ask";
 
 // 2026-12-17 is a Thursday.
 const days: DaySlots[] = [
@@ -55,5 +55,34 @@ describe("matchTimes", () => {
 
   it("returns every open day when nothing narrows it", () => {
     expect(matchTimes(days, {}).map((d) => d.date)).toEqual(["2026-12-16", "2026-12-17", "2026-12-21"]);
+  });
+});
+
+describe("bookingContext", () => {
+  const page: PublicPage = {
+    businessName: "Brightside",
+    lang: "en",
+    services: [
+      { id: "svc-9f2c-long-id", name: "AC servicing", hours: 2, days },
+      { id: "svc-77aa-long-id", name: "Deep clean", hours: 4, days: [{ date: "2026-12-16", full: false, starts: [8, 9, 10, 12] }] },
+    ],
+  };
+  const ctx = bookingContext(page, "2026-12-17");
+
+  it("names today with its weekday, so the model can work out 'next Thursday'", () => {
+    expect(ctx).toContain("today: 2026-12-17 (Thursday)");
+  });
+
+  it("lists services under short aliases, never their real ids", () => {
+    expect(ctx).toContain("v1 AC servicing (2h)");
+    expect(ctx).toContain("v2 Deep clean (4h)");
+    expect(ctx).not.toContain("svc-");
+  });
+
+  it("gives each service's open start hours per day, runs as ranges, and marks full days", () => {
+    expect(ctx).toContain("v1 Wed 2026-12-16: 8,11");
+    expect(ctx).toContain("v1 Thu 2026-12-17: 8-9,14");
+    expect(ctx).toContain("v1 Fri 2026-12-18: full");
+    expect(ctx).toContain("v2 Wed 2026-12-16: 8-10,12");
   });
 });
