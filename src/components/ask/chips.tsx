@@ -38,7 +38,7 @@ export function SuggestionChips({
             disabled={disabled}
             onClick={() => onAsk(t(key))}
             style={fill(AREA_FILL[AREA[key]])}
-            className="press min-h-11 rounded-control px-4 text-sm font-semibold shadow-lift hover:shadow-pop hover:brightness-105 disabled:opacity-50"
+            className="press min-h-11 rounded-[18px] px-4 text-sm font-semibold shadow-lift hover:shadow-pop hover:brightness-105 disabled:opacity-50"
           >
             {t(key)}
           </button>
