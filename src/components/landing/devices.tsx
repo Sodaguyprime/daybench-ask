@@ -13,11 +13,12 @@ const FRAME = { backgroundColor: "var(--device-frame)" };
 export function Devices() {
   return (
     // On a phone screen the laptop would be too small to read, so only the phone shows, at a readable size.
+    // From lg up the phone hangs a little past the column into the page margin, never past the viewport.
     <div className="relative sm:pb-[4%]">
       <div className="hidden sm:block">
         <Laptop />
       </div>
-      <div className="mx-auto w-[min(72%,300px)] sm:absolute sm:start-0 sm:bottom-0 sm:mx-0 sm:w-[23%]">
+      <div className="mx-auto w-[min(72%,300px)] sm:absolute sm:start-0 sm:bottom-[7%] sm:mx-0 sm:w-[23%] lg:-start-[2%] xl:-start-[5%]">
         <Phone />
       </div>
     </div>
@@ -26,8 +27,8 @@ export function Devices() {
 
 function Laptop() {
   return (
-    // Starts after the phone's first half, so the phone overlaps the laptop's corner, not the page edge.
-    <figure className="ms-[13%]">
+    // Starts far enough right that the phone covers only the laptop's bezel, never the app's sidebar.
+    <figure className="ms-[18%]">
       <div className="mx-[5%] rounded-t-[clamp(10px,2.2vw,20px)] p-[1.8%] pb-[2.4%] shadow-lift" style={FRAME}>
         <div className="mx-auto mb-[1.2%] size-1.5 rounded-full bg-white/20" aria-hidden />
         <div className="overflow-hidden rounded-[3px]">
