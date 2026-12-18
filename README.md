@@ -64,3 +64,8 @@ npm run typecheck
 ## For contributors
 
 Read [AGENTS.md](AGENTS.md) first. The spec is in [docs/spec/](docs/spec/), the plan in [docs/plan/sections.md](docs/plan/sections.md), and progress in [docs/tracking/STATUS.md](docs/tracking/STATUS.md).
+
+## Made by
+
+- Mohanad Moawia ([@Mohanad2439](https://github.com/Mohanad2439))
+- Ammar Ahmed ([@Sodaguyprime](https://github.com/Sodaguyprime))
