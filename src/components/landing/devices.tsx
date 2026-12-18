@@ -13,11 +13,12 @@ const FRAME = { backgroundColor: "var(--device-frame)" };
 export function Devices() {
   return (
     // On a phone screen the laptop would be too small to read, so only the phone shows, at a readable size.
+    // From lg up the phone hangs a little past the column into the page margin, never past the viewport.
     <div className="relative sm:pb-[4%]">
       <div className="hidden sm:block">
         <Laptop />
       </div>
-      <div className="mx-auto w-[min(72%,300px)] sm:absolute sm:start-0 sm:bottom-0 sm:mx-0 sm:w-[23%]">
+      <div className="mx-auto w-[min(72%,300px)] sm:absolute sm:start-0 sm:bottom-[7%] sm:mx-0 sm:w-[23%] lg:-start-[2%] xl:-start-[5%]">
         <Phone />
       </div>
     </div>
