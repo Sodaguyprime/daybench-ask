@@ -6,15 +6,15 @@ Daybench Ask helps a small service business (cleaning, AC servicing, pest contro
 
 Built with [OpenUI](https://www.openui.com) for the **Burn The Chat** buildathon (Application track), Dec 2026.
 
-**Live demo:** https://daybench-ask.vercel.app (no sign-up needed)
+**Live demo:** https://daybench-ask.vercel.app (no sign-up needed). It opens on the landing page; **Open the app** (or [/app](https://daybench-ask.vercel.app/app)) goes straight into the demo.
 
 ![Home: ask a question or tap a suggestion](docs/screenshots/home.png)
 
 ## Try it in one minute
 
-1. Open the live demo. It runs on a sample business, Brightside Home Services.
+1. Open the live demo and tap **Open the app**. It runs on a sample business, Brightside Home Services, booked through the end of next month.
 2. Tap a suggested question, for example **Who still owes me money?** The answer streams in as a screen.
-3. Use the screen: tap **Mark paid**, **Assign** or **Remind**. The change is real, and the other pages (Calendar, Bookings, Money) show it.
+3. Use the screen: tap **Mark paid**, **Assign** or **Remind**. The change is real: the other pages (Calendar, Bookings, Money) show it.
 4. Type your own question, like *"How did last month go?"* or *"Tell me about Ravi Patel"*.
 5. Customer side: go to **Settings → Online booking**, turn it on, and open the link. Customers can type *"I'm free next Thursday 11 to 12"* and get the matching open times to book.
 

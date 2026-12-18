@@ -46,7 +46,7 @@ The base everything else stands on. Mostly one person, but 0.2 and S7.1 can run 
 **Needs:** S0.
 
 ### S1.1 · Ask home, answer view and history
-**Owns:** `src/app/(app)/page.tsx`, `src/components/ask/`.
+**Owns:** `src/app/app/page.tsx` (was `(app)`, moved under `/app` by S11), `src/components/ask/`.
 - Ask bar (Enter submits, Esc clears), chip row (static list for now), "today" strip.
 - Answer view: question pill, streaming `Renderer`, skeletons, follow-up chips, Back/Forward stack (about 10 screens, replayed from stored text).
 - Toast with **Undo** for mutations.

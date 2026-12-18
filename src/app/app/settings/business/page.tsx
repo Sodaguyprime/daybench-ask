@@ -21,7 +21,7 @@ export default function BusinessProfilePage() {
 
   return (
     <>
-      <Link href="/settings" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
+      <Link href="/app/settings" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden /> {t("nav.settings")}
       </Link>
       <PageHeader title={t("st.business")} subtitle={t("bp.subtitle")} />

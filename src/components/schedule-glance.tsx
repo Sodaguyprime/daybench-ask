@@ -62,7 +62,7 @@ export function ScheduleGlance({ onOpen, flat }: { onOpen: (id: string) => void;
           return (
             <Link
               key={day}
-              href={`/calendar?day=${day}`}
+              href={`/app/calendar?day=${day}`}
               aria-label={t("home.dayJobs", { date: f.date(day), n })}
               className={cx(
                 "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-control px-2 md:w-12 md:flex-none",

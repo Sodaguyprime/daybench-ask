@@ -73,7 +73,7 @@ export default function MoneyPage() {
       </div>
 
       {target <= 0 ? (
-        <Link href="/settings" className="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-navy-300 bg-white p-5 text-sm hover:border-navy">
+        <Link href="/app/settings" className="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-navy-300 bg-white p-5 text-sm hover:border-navy">
           <Target className="size-5 shrink-0 text-navy" aria-hidden />
           <span className="flex-1">
             <span className="block font-medium">{t("mo.noGoal")}</span>

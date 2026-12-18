@@ -37,7 +37,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title={t("nav.settings")} subtitle={t("st.subtitle")} />
-      <Link href="/settings/business" className="mb-6 flex items-center gap-4 rounded-xl border border-line bg-white p-5 hover:border-navy-300">
+      <Link href="/app/settings/business" className="mb-6 flex items-center gap-4 rounded-xl border border-line bg-white p-5 hover:border-navy-300">
         <BrandMark name={s.businessName} logoUrl={store.fileUrl(s.logoPath)} />
         <div className="min-w-0 flex-1">
           <p className="font-medium">{t("st.business")}</p>

@@ -34,6 +34,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers }];
   },
+  // S11: the landing page took "/", and the app moved under /app. Old links to app pages still land.
+  async redirects() {
+    return ["calendar", "bookings", "customers", "team", "money", "settings"].map((page) => ({
+      source: `/${page}/:rest*`,
+      destination: `/app/${page}/:rest*`,
+      permanent: false,
+    }));
+  },
   turbopack: {
     rules: {
       "*.css": {
