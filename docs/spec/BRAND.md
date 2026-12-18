@@ -86,6 +86,8 @@ Replaces Inter and Plus Jakarta Sans (audit: overused).
 | `label` | Hanken | 14px / 1.5 | 500 | 0 | Craft 14/1.5 |
 | `eyebrow` | Hanken | 13px / 1.5, uppercase | 500 | 0.02em | Craft "WRITE" (16px, scaled down) |
 | `small` | Hanken | 12px / 1.5 | 400 | 0 | Craft 12/1.5. **The floor: nothing under 12px** (audit P2) |
+| `hero` (landing only) | Newsreader | 66px / 1.0 (56px tablet, 44px phone) | 400 | -0.03em | Craft h1 66/1.0/-0.03 (D46) |
+| `section` (landing only) | Newsreader | 46px / 1.22 (34px phone) | 400 | -0.03em | Craft h2 46/1.22/-0.03 (D46) |
 
 Money and counts keep `.num` (tabular numerals) in Hanken.
 
@@ -111,6 +113,7 @@ Keep Daybench's layout and breakpoints. These are the rearrangements:
 - **Ask bar.** On Home, the ask bar sits in a white pill with `--shadow-bar`, and the suggestion chips sit under it as `--radius-control` tinted buttons (Craft "Start Building" buttons).
 - **Area panels.** Home groups each area's cards on its pastel panel (`--radius-panel`, 40–48px padding), with white inner cards (`--radius-card`, no shadow) (Craft "Imagine" panel). Exception (D42): Home's "Today at a glance" is a single white card with `--shadow-lift`, no pastel panel.
 - **Mobile.** The bottom tab bar becomes a floating white pill (`--shadow-bar`) above the safe area. Tab labels are 12px.
+- **Landing page (`/`, D46).** daybench-site's section order and rhythm: 1248px wrap, sections 96–128px apart, alternating 7/5 feature rows, a floating white pill header, and an ink closing band on `--radius-panel`. No eyebrows above headings. Its pictures are real captures of answer panels (`src/components/landing/shots/`), each framed as a macOS app window (`mac-window.tsx`: white title bar, `--window-close/min/max` lights, `--radius-control`) so it reads as a picture of the app; retake them when the answer screens change. The hero is centred text with the app drawn below it, full width, on a laptop with a phone in front (`devices.tsx`, after daybench-site; `--device-*` tokens), both always whole. The laptop capture is taken at 1024×640 so its text reads at close to real size; under 640px only the phone shows, large. The landing page has no live demo; its buttons open the app.
 - Content max width is 1120px. Card padding is 24px (16px on phone).
 - RTL: logical properties only (`ms-`/`me-`/`ps-`/`pe-`, `start`/`end`). Never `left`/`right`.
 

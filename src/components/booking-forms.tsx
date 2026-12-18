@@ -74,7 +74,7 @@ function BookingForm(props: FormProps) {
         title={t("bf.noServices")}
         text={t("bf.noServicesText")}
         action={
-          <Link href="/settings#services" onClick={props.onDone} className="inline-flex min-h-11 items-center rounded-lg bg-navy px-4 text-sm font-medium text-white hover:bg-navy-hover">
+          <Link href="/app/settings#services" onClick={props.onDone} className="inline-flex min-h-11 items-center rounded-lg bg-navy px-4 text-sm font-medium text-white hover:bg-navy-hover">
             {t("bf.goSettings")}
           </Link>
         }

@@ -28,12 +28,12 @@ import { useTheme } from "@/lib/use-theme";
 import { cx } from "./ui";
 
 const NAV = [
-  { href: "/", label: "nav.home", icon: Home },
-  { href: "/calendar", label: "nav.calendar", icon: CalendarDays },
-  { href: "/bookings", label: "nav.bookings", icon: ClipboardList },
-  { href: "/customers", label: "nav.customers", icon: Users },
-  { href: "/team", label: "nav.team", icon: IdCard },
-  { href: "/money", label: "nav.money", icon: Wallet },
+  { href: "/app", label: "nav.home", icon: Home },
+  { href: "/app/calendar", label: "nav.calendar", icon: CalendarDays },
+  { href: "/app/bookings", label: "nav.bookings", icon: ClipboardList },
+  { href: "/app/customers", label: "nav.customers", icon: Users },
+  { href: "/app/team", label: "nav.team", icon: IdCard },
+  { href: "/app/money", label: "nav.money", icon: Wallet },
 ] as const satisfies readonly { href: string; label: TKey; icon: unknown }[];
 
 /** Business logo, or its first letter on a brand-colour circle. */
@@ -51,7 +51,7 @@ export function BrandMark({ name, logoUrl }: { name: string; logoUrl: string | n
 const SIDE_ITEM = "flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm font-medium transition-colors";
 
 function isActive(path: string, href: string) {
-  return href === "/" ? path === "/" : path.startsWith(href);
+  return href === "/app" ? path === "/app" : path.startsWith(href);
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -67,9 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const themeLabel = t(theme === "dark" ? "theme.toLight" : "theme.toDark");
   const ThemeIcon = theme === "dark" ? Sun : Moon;
   // Pages outside the tab bar: where the phone back arrow leads.
-  const up = path.startsWith("/settings/") ? "/settings" : path.startsWith("/settings") ? "/" : null;
+  const up = path.startsWith("/app/settings/") ? "/app/settings" : path.startsWith("/app/settings") ? "/app" : null;
   // The calendar is a 7-column grid: let it use the whole width instead of the reading-width cap.
-  const wide = path.startsWith("/calendar");
+  const wide = path.startsWith("/app/calendar");
 
   return (
     <div className="min-h-screen bg-page md:flex">
@@ -104,10 +104,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="flex flex-col gap-1 border-t border-line p-3">
           <Link
-            href="/settings"
+            href="/app/settings"
             title={collapsed ? t("nav.settings") : undefined}
-            aria-current={isActive(path, "/settings") ? "page" : undefined}
-            className={cx(SIDE_ITEM, collapsed && "justify-center px-0", isActive(path, "/settings") ? "bg-brand text-white" : "hover:bg-fill")}
+            aria-current={isActive(path, "/app/settings") ? "page" : undefined}
+            className={cx(SIDE_ITEM, collapsed && "justify-center px-0", isActive(path, "/app/settings") ? "bg-brand text-white" : "hover:bg-fill")}
           >
             <Settings className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
             <span className={cx("truncate", collapsed && "sr-only")}>{t("nav.settings")}</span>
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button type="button" onClick={flipTheme} aria-label={themeLabel} className="grid size-11 place-items-center rounded-full hover:bg-fill">
             <ThemeIcon className="size-5" strokeWidth={1.5} aria-hidden />
           </button>
-          <Link href="/settings" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-full hover:bg-fill">
+          <Link href="/app/settings" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-full hover:bg-fill">
             <Settings className="size-5" strokeWidth={1.5} aria-hidden />
           </Link>
         </span>

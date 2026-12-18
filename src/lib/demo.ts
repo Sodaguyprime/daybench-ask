@@ -9,7 +9,7 @@
 // - one expired visa, and one visa expiring in 9 days
 // - the AC technician free next Thursday afternoon
 import { localizeDemo } from "./demo-i18n";
-import { addDays, monthKey, parseDate } from "./format";
+import { addDays, isoDate, monthKey, parseDate } from "./format";
 import type { Booking, BusinessData, Customer, DocType, Employee, EmployeeDocument, Expense, Payment, PaymentMethod, Service } from "./types";
 
 /** Same seed, same demo: a small fast PRNG (mulberry32). */
@@ -30,8 +30,13 @@ const uid = (kind: number, n: number) => `00000000-0000-4000-8${kind.toString(16
 const usd = (dollars: number) => Math.round(dollars * 1000);
 
 const HISTORY_DAYS = 180;
-const AHEAD_DAYS = 21;
 const LAPSED_DAYS = 70;
+
+/** The last day of the month after `today`'s, so the calendar is booked through all of next month. */
+function endOfNextMonth(today: string) {
+  const d = parseDate(today);
+  return isoDate(new Date(d.getFullYear(), d.getMonth() + 2, 0));
+}
 
 type Trade = "cleaning" | "tech" | "handyman";
 type ServiceDef = Omit<Service, "id" | "active"> & { trade: Trade; jobHours: number[] };
@@ -181,7 +186,8 @@ export function demoData(today: string): BusinessData {
   const bookings: Booking[] = [];
   const payments: Payment[] = [];
 
-  for (let offset = -HISTORY_DAYS; offset <= AHEAD_DAYS; offset++) {
+  const lastDay = endOfNextMonth(today);
+  for (let offset = -HISTORY_DAYS; addDays(today, offset) <= lastDay; offset++) {
     const date = addDays(today, offset);
     const dow = parseDate(date).getDay();
     if (dow === 0 || dow === 6 || date === dayOff) continue; // weekend: Saturday and Sunday

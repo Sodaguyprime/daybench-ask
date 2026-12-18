@@ -58,6 +58,15 @@
   --chip-docs: #f2c641;
   --chip-docs-ink: #030302;
 
+  /* S11: the macOS window lights around the landing page's screenshots, so pictures read as pictures. Same in both themes. */
+  --window-close: #ff5f57;
+  --window-min: #febc2e;
+  --window-max: #28c840;
+  /* S11: the laptop and phone drawn round the hero's screenshots (space-grey frame, silver base). Same in both themes. */
+  --device-frame: #1d1d1f;
+  --device-base: #c8c8cc;
+  --device-base-edge: #a1a1a6;
+
   /* The theme's own muted text and lines, kept for cards on the answer panel (which recolours them). */
   --muted-base: var(--muted);
   --line-base: var(--line);
@@ -314,6 +323,20 @@ body {
   :disabled,
   [aria-disabled="true"] {
     cursor: default;
+  }
+}
+
+/*
+  S11 landing: sections rise in once as they scroll into view. Scroll-driven, so it costs no JavaScript;
+  browsers without scroll timelines just show the content. Reduced motion keeps it still.
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
   }
 }
 

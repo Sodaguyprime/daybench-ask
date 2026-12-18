@@ -60,6 +60,17 @@ describe("demoData", () => {
     expect(d.expenses.length).toBeGreaterThan(0);
   });
 
+  it("fills the calendar through the end of next month", () => {
+    // TODAY is Nov 29, so December must be booked to its last working week.
+    const lastWeek = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"];
+    expect(d.bookings.some((b) => lastWeek.includes(b.date) && b.status === "scheduled")).toBe(true);
+    // ...and every working week between now and then has jobs on it.
+    for (let monday = "2026-11-30"; monday <= "2026-12-28"; monday = addDays(monday, 7)) {
+      const week = [0, 1, 2, 3, 4].map((i) => addDays(monday, i));
+      expect(d.bookings.filter((b) => week.includes(b.date)).length, `week of ${monday}`).toBeGreaterThan(5);
+    }
+  });
+
   it("only marks past jobs as done, and leaves future jobs scheduled", () => {
     for (const b of d.bookings) {
       if (b.date > TODAY) expect(b.status).toBe("scheduled");

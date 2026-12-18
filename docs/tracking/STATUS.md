@@ -23,7 +23,7 @@ Statuses: `Blocked` (needs aren't done) · `Ready` · `In progress` · `In revie
 | S7.4 | [#15](https://github.com/Sodaguyprime/daybench-ask/issues/15) | Motion | S7.3 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
 | S7.5 | [#16](https://github.com/Sodaguyprime/daybench-ask/issues/16) | Design review | S7.4, S2–S5 | Done | Ammar | s7.2-tokens-shell | [#30](https://github.com/Sodaguyprime/daybench-ask/pull/30) |
 | S10 | — | Online booking link + bookings per day | S2, S6.1 | Done | Ammar | s10-booking-link | (pushed to main, 0c21fea) |
-| S11 | — | Landing page with a live demo | S6.2, S7.5, S8.1 | Ready | Ammar | | |
+| S11 | — | Landing page with a live demo | S6.2, S7.5, S8.1 | In review | Ammar | s11-landing | (this PR) |
 | S12 | [#35](https://github.com/Sodaguyprime/daybench-ask/issues/35) | Customer ask box on the booking page | S10, S8 (#34) | Done | Ammar | s12-customer-ask | (pushed to main, no PR) |
 | S8.1 | [#17](https://github.com/Sodaguyprime/daybench-ask/issues/17) | Deploy | S6.1 | Done | Ammar | s8.1-deploy | [#33](https://github.com/Sodaguyprime/daybench-ask/pull/33) |
 | S8.2 | [#18](https://github.com/Sodaguyprime/daybench-ask/issues/18) | QA and evals | everything else | Blocked | | | |

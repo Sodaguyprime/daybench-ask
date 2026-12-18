@@ -26,7 +26,7 @@ export function ExpiryAlert() {
         <h2 className="flex items-center gap-2 text-base font-medium">
           <TriangleAlert className="size-5" aria-hidden /> {t("home.docs", { n: flagged.length })}
         </h2>
-        <Link href="/team" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-navy hover:bg-fill">
+        <Link href="/app/team" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-navy hover:bg-fill">
           {t("home.openTeam")} <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
         </Link>
       </div>
