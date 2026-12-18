@@ -26,8 +26,8 @@ export function Devices() {
 
 function Laptop() {
   return (
-    // Starts after the phone's first half, so the phone overlaps the laptop's corner, not the page edge.
-    <figure className="ms-[13%]">
+    // Starts far enough right that the phone covers only the laptop's bezel, never the app's sidebar.
+    <figure className="ms-[18%]">
       <div className="mx-[5%] rounded-t-[clamp(10px,2.2vw,20px)] p-[1.8%] pb-[2.4%] shadow-lift" style={FRAME}>
         <div className="mx-auto mb-[1.2%] size-1.5 rounded-full bg-white/20" aria-hidden />
         <div className="overflow-hidden rounded-[3px]">
