@@ -58,6 +58,11 @@
   --chip-docs: #f2c641;
   --chip-docs-ink: #030302;
 
+  /* The theme's own muted text and lines, kept for cards on the answer panel (which recolours them). */
+  --muted-base: var(--muted);
+  --line-base: var(--line);
+  --line-strong-base: var(--line-strong);
+
   /* Dialog backdrop: always a black veil, never the ink colour (ink turns light in dark mode). */
   --scrim: rgb(0 0 0 / 0.4);
   color-scheme: light;
@@ -261,6 +266,55 @@ body {
 /* Cards on an area panel drop their float shadow (BRAND.md: cards on a pastel use neither). */
 .on-panel .shadow-soft {
   box-shadow: none;
+}
+
+/*
+  Answer panel (D45): the same solid colour and text colour as the area's suggestion chip.
+  Muted text and lines straight on the panel follow its text colour; cards and pastel fills inside
+  go back to the normal ink. In a layer, so a card's own text-* utility still wins.
+*/
+@layer components {
+  .on-panel[data-area="sched"] { --panel: var(--chip-sched); --panel-ink: var(--chip-sched-ink); }
+  .on-panel[data-area="money"] { --panel: var(--chip-money); --panel-ink: var(--chip-money-ink); }
+  .on-panel[data-area="cust"] { --panel: var(--chip-cust); --panel-ink: var(--chip-cust-ink); }
+  .on-panel[data-area="docs"] { --panel: var(--chip-docs); --panel-ink: var(--chip-docs-ink); }
+  .on-panel[data-area] {
+    background-color: var(--panel);
+    color: var(--panel-ink);
+    --muted: color-mix(in srgb, var(--panel-ink) 80%, transparent);
+    --line: color-mix(in srgb, var(--panel-ink) 30%, transparent);
+    --line-strong: color-mix(in srgb, var(--panel-ink) 36%, transparent);
+  }
+  .on-panel[data-area] :where(.bg-white, .bg-surface, .bg-page, .bg-navy-50, .bg-alert, [class*="-tint"]) {
+    color: var(--ink);
+    --muted: var(--muted-base);
+    --line: var(--line-base);
+    --line-strong: var(--line-strong-base);
+  }
+}
+
+/*
+  Pointer cursor on everything clickable (Tailwind v4 dropped it for buttons). In the base layer,
+  so a cursor-* utility on an element still wins. Disabled controls show the plain arrow.
+*/
+@layer base {
+  button,
+  [role="button"],
+  [type="button"],
+  [type="submit"],
+  [type="reset"],
+  [type="checkbox"],
+  [type="radio"],
+  [type="color"],
+  [type="file"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: default;
+  }
 }
 
 /* Visible keyboard focus everywhere, never removed. */

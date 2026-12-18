@@ -119,7 +119,7 @@ Keep Daybench's layout and breakpoints. These are the rearrangements:
 |---|---|---|
 | Primary button | `--brand` fill, white text, pill, 16px/500, `min-h-11`, 24px x-padding | Craft "Try Craft Free" |
 | Secondary button | White @40% on pastel / `--surface` on page, ink text, pill, `--shadow-soft` | Craft "Learn more", "Continue on web" |
-| Chip button (suggestions) | Solid `--chip-{area}` fill: deeper shades of the area hues (sched `#3f68c4`, money `#2b7a44`, cust `#e8935f`, docs `#f2c641`), text `--chip-{area}-ink` white or black, whichever reads better (5.3:1 or more), 14px/600, `--shadow-lift`, `--radius-control`, `min-h-11`. Same in both themes | D43 (was the pale `--{area}` fill with ink text, Craft "Blog Publisher" buttons) |
+| Chip button (suggestions) | Solid `--chip-{area}` fill: deeper shades of the area hues (sched `#3f68c4`, money `#2b7a44`, cust `#e8935f`, docs `#f2c641`), text `--chip-{area}-ink` white or black, whichever reads better (5.3:1 or more), 14px/600, `--shadow-lift`, 18px corners (a little rounder than `--radius-control`, D45), `min-h-11`. Same in both themes | D43 (was the pale `--{area}` fill with ink text, Craft "Blog Publisher" buttons) |
 | Card | `--surface`, `--radius-card`, 24px padding, `--shadow-soft` on page | Craft inner cards |
 | Card header | Icon (20px, line, ink) + `body` at 500 | Craft "MCP connections" |
 | Input | `--surface`, 1px `--line-strong`, `--radius-control`, `min-h-11`, placeholder `--muted` | Craft border tokens |
@@ -130,7 +130,7 @@ Keep Daybench's layout and breakpoints. These are the rearrangements:
 | Focus | 2px `--ink` outline, 2px offset, on every control | Keeps the Daybench behaviour; Craft `--ring` is too faint for AA |
 
 ## Signature element
-**The answer panel.** When the owner asks something, the answer screen lands on the matching area's pastel panel (schedule blue, money green, customers peach, documents yellow), with a Newsreader headline ending in an italic word ("Ravi is free *Thursday*"). It's Craft's colour-blocked feature panel, turned into our product's core moment.
+**The answer panel.** When the owner asks something, the answer screen lands on the matching area's panel in the same solid `--chip-{area}` colour as the suggestion chip, with `--chip-{area}-ink` text (D45; was the pale pastel) (schedule blue, money green, customers peach, documents yellow), with a Newsreader headline ending in an italic word ("Ravi is free *Thursday*"). It's Craft's colour-blocked feature panel, turned into our product's core moment.
 
 ## Motion
 | Token | Value | Use | Source |

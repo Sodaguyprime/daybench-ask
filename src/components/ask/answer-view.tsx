@@ -4,8 +4,7 @@ import { ArrowLeft, ArrowRight, Home } from "lucide-react";
 import { Renderer } from "@openuidev/react-lang";
 import { library } from "@/openui/library";
 import { useFmt } from "@/lib/use-fmt";
-import { cx } from "../ui";
-import { answerArea, type Area } from "./area";
+import { answerArea } from "./area";
 import { ErrorState } from "./states-error-view";
 import type { AskState } from "./use-ask";
 
@@ -13,9 +12,6 @@ type OnAction = Parameters<typeof Renderer>[0]["onAction"];
 
 const NAV_BTN =
   "grid size-11 place-items-center rounded-full bg-white text-ink shadow-soft press hover:bg-page disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none";
-
-// The signature answer panel: the answer lands on its area's pastel (BRAND.md).
-const PANEL: Record<Area, string> = { sched: "bg-sched", money: "bg-money", cust: "bg-cust", docs: "bg-docs" };
 
 /** Back / Forward / Home, then the question as a pill, then the answer streaming in. */
 export function AnswerView({ ask, onAction, onAsk }: { ask: AskState; onAction: OnAction; onAsk: (q: string) => void }) {
@@ -58,8 +54,9 @@ export function AnswerView({ ask, onAction, onAsk }: { ask: AskState; onAction: 
           <div
             key={`${ask.index}:${answer.question}`}
             aria-busy={streaming}
+            // The panel wears the same solid colour as the area's suggestion chip (D45); globals.css keys it off data-area.
             data-area={area ?? undefined}
-            className={cx("on-panel animate-rise rounded-panel p-4 transition-colors duration-350 ease-out sm:p-8 md:p-10", area ? PANEL[area] : undefined)}
+            className="on-panel animate-rise rounded-panel p-4 transition-colors duration-350 ease-out sm:p-8 md:p-10"
           >
             <Renderer response={answer.text} library={library} isStreaming={streaming} onAction={onAction} />
           </div>

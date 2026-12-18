@@ -4,7 +4,7 @@
 // leave a name and phone, done. It speaks the owner's app language, which the owner's
 // browser publishes with the link (D37); English until the page knows it, or for older links.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarCheck, Loader2 } from "lucide-react";
+import { CalendarCheck, Languages, Loader2, Moon, Sun } from "lucide-react";
 import type { DaySlots, PublicService } from "@/lib/booking-link";
 import { parseDate } from "@/lib/format";
 import { localeFor, translate, type Lang, type TKey } from "@/lib/i18n";
@@ -63,9 +63,35 @@ function Choice({ on, disabled, onClick, children, className }: { on: boolean; d
   );
 }
 
+const TOGGLE = "press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-white text-ink shadow-soft hover:bg-fill";
+
+/** One tap flips the page to the other theme. Shows the theme it switches to. */
+function ThemeToggle({ theme, label, onFlip }: { theme: "light" | "dark"; label: string; onFlip: () => void }) {
+  const Icon = theme === "dark" ? Sun : Moon;
+  return (
+    <button type="button" onClick={onFlip} aria-label={label} title={label} className={TOGGLE}>
+      <Icon className="size-5" strokeWidth={1.5} aria-hidden />
+    </button>
+  );
+}
+
+// Each language's own name, as in Settings.
+const LANG_NAME: Record<Lang, string> = { en: "English", ar: "العربية" };
+
+/** Switches the page to the other language. Names the language it switches to, in that language. */
+function LangToggle({ lang, label, onFlip }: { lang: Lang; label: string; onFlip: () => void }) {
+  const next: Lang = lang === "ar" ? "en" : "ar";
+  return (
+    <button type="button" onClick={onFlip} title={label} className={cx(TOGGLE, "px-4 text-sm font-medium")}>
+      <Languages className="size-4" strokeWidth={1.5} aria-hidden />
+      <span lang={next}>{LANG_NAME[next]}</span>
+    </button>
+  );
+}
+
 export function BookingPage({ token }: { token: string }) {
-  // Follows the visitor's system theme (and flips with it), like the dashboard.
-  useTheme();
+  // Follows the visitor's device theme until they pick one with the toggle, like the dashboard.
+  const { theme, setPref } = useTheme();
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState<TKey | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -98,7 +124,9 @@ export function BookingPage({ token }: { token: string }) {
     if (page) applyBrand(page.brandColor, DEFAULT_BRAND_COLOR);
   }, [page]);
 
-  const lang: Lang = page?.lang ?? "en";
+  // The visitor can switch language; until they do, the page speaks the owner's.
+  const [langPick, setLangPick] = useState<Lang | null>(null);
+  const lang: Lang = langPick ?? page?.lang ?? "en";
   const { t, dayLabel, timeLabel } = labels(lang);
   // The page reads right to left in Arabic, like the dashboard.
   useEffect(() => {
@@ -144,6 +172,11 @@ export function BookingPage({ token }: { token: string }) {
   return (
     <main className="min-h-screen bg-page px-4 py-8 sm:py-14">
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
+        {/* Language and light / dark toggles at the top end, on every state of the page. */}
+        <div className="-mb-4 -mt-4 flex justify-end gap-2 sm:-mt-8">
+          <LangToggle lang={lang} label={t("st.language")} onFlip={() => setLangPick(lang === "ar" ? "en" : "ar")} />
+          <ThemeToggle theme={theme} label={t(theme === "dark" ? "theme.toLight" : "theme.toDark")} onFlip={() => setPref(theme === "dark" ? "light" : "dark")} />
+        </div>
         {error ? (
           <section className="animate-rise rounded-card bg-white p-6 shadow-soft sm:p-8">
             <h1 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em]">
