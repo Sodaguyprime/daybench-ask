@@ -493,7 +493,13 @@ function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>Built for Burn The Chat, December 2026</p>
+          <p>
+            Built for Burn The Chat, December 2026, by Mohanad Moawia (
+            <a href="https://github.com/Mohanad2439" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-ink hover:underline">@Mohanad2439</a>
+            ) and Ammar Ahmed (
+            <a href="https://github.com/Sodaguyprime" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-ink hover:underline">@Sodaguyprime</a>
+            )
+          </p>
           <p>Brightside Home Services and everyone in the demo are fictional.</p>
         </div>
       </Wrap>
